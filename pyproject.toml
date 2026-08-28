@@ -1,0 +1,11 @@
+[project]
+name = "cop5725fa26-project"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb",
+    "pandas",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]"]
