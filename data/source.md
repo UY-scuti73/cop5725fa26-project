@@ -15,6 +15,18 @@ pd.read_parquet(dataPath, engine="fastparquet")[:1000].to_csv(dataPath.with_suff
 >AI: AI suggested the with_suffix('.csv') function and the path directory.
 >  Everything else was created from prior knowledge or trial and error.
 
+This code was added to verify.py after the postgress connection.
+I was getting an error with bytes instead of strings, and this 
+like of code will decode my input.
+
+```python
+if isinstance(v, bytes):
+    v = v.decode()
+```
+
+>AI: AI helped me debug the bytes bug, and helped be 
+> create a solution
+
 # Licence
 City of New York. 2025 All Rights Reserved. 
 NYC is a trademark and service mark of the City of New York.
