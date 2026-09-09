@@ -27,7 +27,7 @@ pip install duckdb --force
 ```
 
 >AI: Gemini 3.1 was used to help me understand how to create
-> and switch conda environments. 
+> and switch conda environments.
 
 ## Parquet Format
 The parquet format is unique because it is column based
