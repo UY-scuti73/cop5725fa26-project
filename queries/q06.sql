@@ -1,5 +1,7 @@
 -- q06.sql
--- Question: List all taxi zones in Manhattan
--- Difficulty: easy
+-- Question: Find all zones that don't have any trips
+-- Difficulty: medium
 
-SELECT * FROM Taxi_Zone;
+SELECT t.taxi_zone, t.area_name, t.area_name FROM Taxi_Zone t
+LEFT JOIN Trip_Point p ON p.taxi_zone = t.taxi_zone
+WHERE p.taxi_zone IS NULL;

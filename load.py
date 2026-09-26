@@ -1,5 +1,9 @@
 import psycopg
 import json
+import pandas as pd
+import numpy as np
+import math
+from pathlib import Path
 
 # Load All
 
@@ -7,11 +11,21 @@ def load_all(path):
     def apostrophe(entry):
         if type(entry) == str:
             return entry.replace("'", "")
+        elif entry is None:
+            return "N/A"
+        elif isinstance(entry, float) and math.isnan(entry):
+            return "N/A"
         return entry
 
-    def numeric(entry):
+    def numeric(entry, replace=0):
         if not (type(entry) == float or type(entry) == int):
-            return 0
+            return replace
+        elif type(entry) == np.nan:
+            return replace
+        elif entry is None:
+            return replace
+        elif isinstance(entry, float) and math.isnan(entry):
+            return replace
         else:
             return float(entry)
 
@@ -21,7 +35,39 @@ def load_all(path):
         else:
             return "Y"
 
-    import pandas as pd
+    def combine(entries):
+        ret = []
+        for i in entries:
+            temp = []
+            for j in i:
+                for k in j:
+                    temp.append(k)
+            ret.append(temp)
+        return ret
+
+    def separate_queries(entries, query, suffix):
+        n = 10000
+        queries = []
+        ent = []
+        i = 0
+        while i < len(entries):
+            old = i
+            i = i + n
+
+            if i > len(entries):
+                i = len(entries)
+
+            temp = query.replace("replace", str(entries[old:i])[1:-1])
+            temp = temp.replace("nan", "0")
+
+            queries.append(temp)
+
+        return queries
+
+    def get_suffix(length):
+        s_str = "%s,"*length
+        s_str = f"({s_str[:-1]})"
+        return s_str
 
     df = pd.read_parquet('data/taxi_yellow-04.parquet')
     df_zones = pd.read_csv('data/taxi_zone_lookup.csv')
@@ -70,7 +116,7 @@ def load_all(path):
 
     for i, (_, row) in enumerate(df.iterrows()):
         sql_trip.append((i, numeric(row['passenger_count']), numeric(row['trip_distance']), code(row['store_and_fwd_flag']), row['VendorID']))
-        sql_payment.append((i, row['payment_type'], row['RatecodeID']))
+        sql_payment.append((i, numeric(row['payment_type']), numeric(row['RatecodeID'], replace=99)))
         sql_price.append((i, numeric(row['total_amount']), numeric(row['mta_tax']), numeric(row['tip_amount']), numeric(row['fare_amount']), numeric(row['tolls_amount']), numeric(row['congestion_surcharge']), numeric(row['improvement_surcharge']), numeric(row['Airport_fee']), numeric(row['extra'])))
 
         sql_point.append((i, "Pickup", row['PULocationID'], str(row['tpep_pickup_datetime'])))
@@ -104,27 +150,25 @@ def load_all(path):
 
     # Final SQL
 
+    suffixes = [get_suffix(i) for i in [2, 2, 2, 2, 5, 4, 4, 3, 10]]
+
     sql_queries = []
+    sql_queries.append(f"INSERT INTO Vendor (vendor_id, vendor_name) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Flag (store_and_fwd_flag, description) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Payment_Type (payment_code, payment_type) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Rate_Code (rate_code_id, rate_code_type) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Trip (trip_id, passenger_cnt, distance, flag, vendor_id) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Taxi_Zone (taxi_zone, zone_name, area_name, borough) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Trip_Point (trip_id, trip_type, taxi_zone, trip_time) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Payment (trip_id, payment_type, rate_code_id) VALUES replace;")
+    sql_queries.append(f"INSERT INTO Price (trip_id, total_amount, mta_tax, tip_amount, fare_amount, tolls_amount, congestion_surcharge, improvement_surcharge, airport_fee, extra) VALUES replace;")
 
-    sql_queries.append(f"INSERT INTO Vendor (vendor_id, vendor_name) VALUES (%s, %s);")
+    final_queries = []
+    for i in range(len(sql_queries)):
+        a = separate_queries(sql_entries[i], sql_queries[i], suffixes[i])
+        final_queries += a
 
-    sql_queries.append(f"INSERT INTO Flag (store_and_fwd_flag, description) VALUES (%s, %s);")
-
-    sql_queries.append(f"INSERT INTO Payment_Type (payment_code, payment_type) VALUES (%s, %s);")
-
-    sql_queries.append(f"INSERT INTO Rate_Code (rate_code_id, rate_code_type) VALUES (%s, %s);")
-
-    sql_queries.append(f"INSERT INTO Trip (trip_id, passenger_cnt, distance, flag, vendor_id) VALUES (%s, %s, %s, %s, %s);")
-
-    sql_queries.append(f"INSERT INTO Taxi_Zone (taxi_zone, zone_name, area_name, borough) VALUES (%s, %s, %s, %s);")
-
-    sql_queries.append(f"INSERT INTO Trip_Point (trip_id, trip_type, taxi_zone, trip_time) VALUES (%s, %s, %s, %s);")
-
-    sql_queries.append(f"INSERT INTO Payment (trip_id, payment_type, rate_code_id) VALUES (%s, %s, %s);")
-
-    sql_queries.append(f"INSERT INTO Price (trip_id, total_amount, mta_tax, tip_amount, fare_amount, tolls_amount, congestion_surcharge, improvement_surcharge, airport_fee, extra) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s);")
-
-    jsonfile = {"queries": sql_queries, "entries": sql_entries}
+    jsonfile = {"queries": final_queries}
 
     with open(path, "w") as file:
         json.dump(jsonfile, file, indent=4)
@@ -134,20 +178,23 @@ def load_sql(cur, path):
         sql = json.load(file)
 
         # Truncate all
-        cur.execute("""
-            TRUNCATE TABLE Price CASCADE;
-            TRUNCATE TABLE Payment CASCADE;
-            TRUNCATE TABLE Trip_Point CASCADE;
-            TRUNCATE TABLE Taxi_Zone CASCADE;
-            TRUNCATE TABLE Trip CASCADE;
-            TRUNCATE TABLE Vendor CASCADE;
-            TRUNCATE TABLE Flag CASCADE;
-            TRUNCATE TABLE Payment_Type CASCADE;
-            TRUNCATE TABLE Rate_Code CASCADE;
-        """)
+        if True:
+            cur.execute("""
+                TRUNCATE TABLE Price CASCADE;
+                TRUNCATE TABLE Payment CASCADE;
+                TRUNCATE TABLE Trip_Point CASCADE;
+                TRUNCATE TABLE Taxi_Zone CASCADE;
+                TRUNCATE TABLE Trip CASCADE;
+                TRUNCATE TABLE Vendor CASCADE;
+                TRUNCATE TABLE Flag CASCADE;
+                TRUNCATE TABLE Payment_Type CASCADE;
+                TRUNCATE TABLE Rate_Code CASCADE;
+            """)
 
-        for entry, query in zip(sql["entries"], sql["queries"]):
-            cur.executemany(query, entry)
+        queries = sql["queries"]
+
+        for query in queries:
+            cur.execute(query)
 
 
 # Connections
@@ -160,30 +207,31 @@ def get_connection():
 
 # Run Queries
 
-def run_query(cur, i):
-    return
-    file_name = f"sql{i}"
+def run_query(conn, i):
+    file_name = f"q0{i+1}"
     with open(f"queries/{file_name}.sql", "r") as f:
         query = f.read()
-    df = cur.execute(query)
-    df.to_csv(f"data/samples/{file_name}.csv", index=False)
+    df = pd.read_sql(query, conn)
+    if len(df) >= 100:
+        df = df[:100]
+    df.to_csv(f"queries/results/{file_name}.csv", index=False)
 
 conn = get_connection()
 
 with conn:
     with conn.cursor() as cur:
         # Schema
-        #sql = Path("schema.sql").read_text()
-        #cur.execute(sql)
+        sql = Path("schema.sql").read_text()
+        cur.execute(sql)
 
         path = "data/raw/queries.json"
 
         # Get Data
-        #load_all(path)
+        load_all(path)
 
         # Load Data
         load_sql(cur, path)
 
         # Run Queries
         for i in range(8):
-            run_query(cur, i)
+            run_query(conn, i)

@@ -3,4 +3,4 @@
 -- Difficulty: easy
 
 SELECT taxi_zone FROM Taxi_Zone
-WHERE borough = "Manhattan";
+WHERE borough = 'Manhattan';

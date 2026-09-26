@@ -39,3 +39,44 @@ be inefficient to fetch every row, and only use the specified column of that row
 ## Semester Plans
 I would like to use something in machine
 learning or graph theory to make predictions from taxi routes.
+
+# Project 1
+
+## Design Scenario
+
+Creating a database that holds the taxi zones, trips, and payments.
+
+There are four main categories of relations in my schema. The zones relations hold information
+about the different taxi zones in NYC. This was obtained by a separate csv file also on the NYC
+taxi website. The next type is the codes. There are four types of codes for payments, vendors, and
+flags. These are each stored in their own relation containing the code and a description of what
+each code means. Then there is the payment relations expressing the cost of the trip, and how
+the trip was paid for. These are both weak relations dependent on the trip. And finally there is
+the trip relation that explains information about the trip and references other relations. The trip
+is the central relation to the database.
+
+## Fetch & Run Data
+
+All data can be obtained by running the load.py script. It created the schema from schema.sql
+gets the data from `taxi_yellow-04.parquet` and `taxi_zone_lookup.csv` and compiles it into
+sql INSERT statements.
+
+Doing one INSERT statement for each entry takes way too long, but putting all entries in one
+INSERT statement uses too much ram and crashes. So I got around it by splitting it up in
+INSERT statements each containing 10,000 entries. So it still cuts the time per INSERT command
+lag by 10,000 but also removes the space per query by roughly 300.
+
+## How To Run A Query
+
+The load.py file runs and stores all 8 queries. This is the main and tested version. But to run an individual file you can just
+run: 
+
+```psql "$DATABASE_URL" --csv -f queries/q0#.sql | head -n 101 > queries/results/q0#.csv```
+
+## Subset
+I used the entirety of the yellow taxi dataset for April. And the entirety of the Taxi Zone
+Lookup csv file.
+
+## Caveats
+There were some data points that resulted in nan instead of an actual response. I just replaced
+it with either a 0 or N or 99 depending on what table.

@@ -1,5 +1,9 @@
 -- q05.sql
--- Question: List all taxi zones in Manhattan
--- Difficulty: easy
+-- Question: Find the count of all payment types
+-- Difficulty: medium
 
-SELECT * FROM Taxi_Zone;
+SELECT pt.payment_code, count(*) AS payment_types
+FROM Payment_Type pt
+JOIN Payment p ON pt.payment_code = p.payment_type
+GROUP BY pt.payment_code
+ORDER BY payment_types DESC

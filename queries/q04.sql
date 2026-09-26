@@ -1,5 +1,6 @@
 -- q04.sql
--- Question: List all taxi zones in Manhattan
+-- Question: Select all prices with an airport fee
 -- Difficulty: easy
 
-SELECT * FROM Taxi_Zone;
+SELECT trip_id, total_amount, airport_fee FROM Price
+WHERE airport_fee > 0;
