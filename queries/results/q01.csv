@@ -1,70 +1,70 @@
-taxi_zone
-4
-12
-13
-24
-41
-42
-43
-45
-48
-50
-68
-74
-75
-79
-87
-88
-90
-100
-103
-104
-105
-107
-113
-114
-116
-120
-125
-127
-128
-137
-140
-141
-142
-143
-144
-148
-151
-152
-153
-158
-161
-162
-163
-164
-166
-170
-186
-194
-202
-209
-211
-224
-229
-230
-231
-232
-233
-234
-236
-237
-238
-239
-243
-244
-246
-249
-261
-262
-263
+taxi_zone,zone_name
+4,Yellow Zone
+12,Yellow Zone
+13,Yellow Zone
+24,Yellow Zone
+41,Boro Zone
+42,Boro Zone
+43,Yellow Zone
+45,Yellow Zone
+48,Yellow Zone
+50,Yellow Zone
+68,Yellow Zone
+74,Boro Zone
+75,Boro Zone
+79,Yellow Zone
+87,Yellow Zone
+88,Yellow Zone
+90,Yellow Zone
+100,Yellow Zone
+103,Yellow Zone
+104,Yellow Zone
+105,Yellow Zone
+107,Yellow Zone
+113,Yellow Zone
+114,Yellow Zone
+116,Boro Zone
+120,Boro Zone
+125,Yellow Zone
+127,Boro Zone
+128,Boro Zone
+137,Yellow Zone
+140,Yellow Zone
+141,Yellow Zone
+142,Yellow Zone
+143,Yellow Zone
+144,Yellow Zone
+148,Yellow Zone
+151,Yellow Zone
+152,Boro Zone
+153,Boro Zone
+158,Yellow Zone
+161,Yellow Zone
+162,Yellow Zone
+163,Yellow Zone
+164,Yellow Zone
+166,Boro Zone
+170,Yellow Zone
+186,Yellow Zone
+194,Yellow Zone
+202,Boro Zone
+209,Yellow Zone
+211,Yellow Zone
+224,Yellow Zone
+229,Yellow Zone
+230,Yellow Zone
+231,Yellow Zone
+232,Yellow Zone
+233,Yellow Zone
+234,Yellow Zone
+236,Yellow Zone
+237,Yellow Zone
+238,Yellow Zone
+239,Yellow Zone
+243,Boro Zone
+244,Boro Zone
+246,Yellow Zone
+249,Yellow Zone
+261,Yellow Zone
+262,Yellow Zone
+263,Yellow Zone

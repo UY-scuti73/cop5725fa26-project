@@ -1,6 +1,6 @@
-payment_code,payment_types
-1,2319046
-2,439191
-0,140162
-4,46628
-3,19597
+payment_code,payment_name,trips
+1,Credit card,2358044
+2,Cash,454126
+0,Flex Fare trip,140162
+4,Dispute,46756
+3,No charge,20019

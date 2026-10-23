@@ -80,3 +80,27 @@ Lookup csv file.
 ## Caveats
 There were some data points that resulted in nan instead of an actual response. I just replaced
 it with either a 0 or N or 99 depending on what table.
+
+# Project 2
+
+## Queries Coverage
+
+The queries I designed answer a multitude of different analytical questions. 
+Many of which using aggregate functions and joins between the trip and various other 
+entities.
+
+## How to run analytics
+
+```
+uv run --env-file .env analytics/run_queries.py
+```
+
+## Analytics Pointer
+
+Full information about queries at `analytics/README.md`
+
+## Disclaimer
+
+Some of the recommendations made in `project1grade-UYScuti_73.md` are intended to be implemented
+in between P2 and P3 when I have more time. The critical fixes like adding green taxi data
+and imports have been implemented.

@@ -43,16 +43,23 @@ CREATE TABLE Rate_Code (
 -- Trip
 
 CREATE TABLE Trip (
-    trip_id         bigint,
+    trip_id         bigint NOT NULL,
     passenger_cnt   int,
     duration        float,
     distance        float,
     flag            char,
     vendor_id       int,
+    service         text NOT NULL DEFAULT 'yellow' CHECK (service IN ('yellow', 'green')),
 
     PRIMARY KEY (trip_id),
     FOREIGN KEY (flag) REFERENCES Flag(store_and_fwd_flag),
     FOREIGN KEY (vendor_id) REFERENCES Vendor(vendor_id)
+);
+
+CREATE TABLE Green_Trip (
+    trip_id    bigint PRIMARY KEY REFERENCES Trip (trip_id),
+    ehail_fee  numeric(8, 2),
+    trip_type  int
 );
 
 -- Locations
@@ -72,7 +79,7 @@ CREATE TABLE Trip_Point (
     trip_id         bigint,
     trip_type       text        CHECK(trip_type IN ('Pickup', 'Dropoff')),
     taxi_zone       int,
-    trip_time       timestamp,
+    trip_time       timestamptz,
 
     PRIMARY KEY (trip_id, trip_type),
 
@@ -110,3 +117,14 @@ CREATE TABLE Price (
 
     FOREIGN KEY (trip_id) REFERENCES Trip(trip_id)
 );
+
+COMMENT ON TABLE Vendor IS 'Taxi technology providers that report trips, one row per vendor id.';
+COMMENT ON TABLE Flag IS 'The store-and-forward flag values, Y and N, with a description of each.';
+COMMENT ON TABLE Payment_Type IS 'Payment method codes such as credit card and cash, with a description of each.';
+COMMENT ON TABLE Rate_Code IS 'Fare rate codes such as standard rate and JFK, with a description of each.';
+COMMENT ON TABLE Trip IS 'One row per yellow taxi trip, with its passenger count, distance, vendor and store-and-forward flag.';
+COMMENT ON TABLE Green_Trip IS 'Green trip data information that does not exist with yellow taxi data.';
+COMMENT ON TABLE Taxi_Zone IS 'One row per TLC taxi zone from the zone lookup file, with its zone name, service zone and borough.';
+COMMENT ON TABLE Trip_Point IS 'Two rows per trip, one for the pickup and one for the dropoff, each with its zone and time.';
+COMMENT ON TABLE Payment IS 'How a trip was paid, one row per trip, with its payment type and rate code.';
+COMMENT ON TABLE Price IS 'The amounts charged for a trip, one row per trip, with the fare, tip, tolls, taxes and surcharges.';
