@@ -6,7 +6,8 @@ dependencies = [
     "duckdb",
     "loguru>=0.7.3",
     "pandas",
-    "pyarrow"
+    "pyarrow",
+    "python-dotenv>=1.2.4",
 ]
 
 [project.optional-dependencies]

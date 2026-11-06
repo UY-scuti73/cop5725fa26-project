@@ -5,23 +5,25 @@
 
 SELECT taxi_zone, zone_name,
        ROUND(zone_average, 2),
-       ROUND(percent_rank() OVER (ORDER BY zone_average)::numeric, 3) AS percentile,
-       ROUND(cume_dist() OVER (ORDER BY zone_average)::numeric, 3) AS cummulative_distance
+       ROUND(PERCENT_RANK() OVER (ORDER BY zone_average)::numeric, 3) AS percentile,
+       ROUND(CUME_DIST() OVER (ORDER BY zone_average)::numeric, 3) AS cummulative_distance
 FROM (
-    SELECT tf.taxi_zone, tf.zone_name, avg(p.total_amount) AS zone_average FROM
-    (SELECT t.trip_id, ti.taxi_zone, ti.zone_name
-        FROM Trip t
+    SELECT tf.taxi_zone, tf.zone_name, AVG(p.total_amount) AS zone_average
+    FROM (
+        SELECT t.trip_id, ti.taxi_zone, ti.zone_name
+        FROM Taxi_Trip t
         JOIN (
-        SELECT tp.trip_id, tz.taxi_zone, tz.zone_name
+            SELECT tp.trip_id, tz.taxi_zone, tz.zone_name
             FROM Trip_Point tp
             JOIN Taxi_Zone tz
-            ON tp.taxi_zone = tz.taxi_zone
+                ON tp.taxi_zone = tz.taxi_zone
             WHERE tp.trip_type = 'Pickup'
         ) AS ti
-        ON t.trip_id = ti.trip_id
+            ON t.trip_id = ti.trip_id
+        WHERE t.service = 'yellow'
     ) AS tf
     JOIN Price p
-    ON tf.trip_id = p.trip_id
+        ON tf.trip_id = p.trip_id
     GROUP BY tf.taxi_zone, tf.zone_name
-)
-ORDER BY zone_average
+) AS zone_averages
+ORDER BY zone_average;

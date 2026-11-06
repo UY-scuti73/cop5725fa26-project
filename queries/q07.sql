@@ -3,7 +3,8 @@
 -- Difficulty: medium
 
 SELECT v.vendor_name, COUNT(*) AS vendors
-FROM Trip t
+FROM Taxi_Trip t
 JOIN Vendor v ON v.vendor_id = t.vendor_id
+WHERE t.service = 'yellow'
 GROUP BY v.vendor_id
 ORDER BY vendors DESC;

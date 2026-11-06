@@ -2,14 +2,20 @@
 -- Question: What are the average, minimum, and maximum for each fee in the price table?
 -- Technique: Using unions and aggregate functions.
 -- Project 2 requirement: a10-.sql
-
-WITH total AS (
+WITH yellow_prices AS (
+    SELECT p.*
+    FROM Price p
+    JOIN Taxi_Trip t
+        ON t.trip_id = p.trip_id
+    WHERE t.service = 'yellow'
+),
+total AS (
     SELECT 1 AS ord,
         'Total' AS price_class,
         ROUND(AVG(total_amount)::numeric, 2) AS average,
         MAX(total_amount) AS maximum,
         MIN(total_amount) AS minimum
-    FROM Price WHERE total_amount > 0
+    FROM yellow_prices WHERE total_amount > 0
 ),
 mta AS (
     SELECT 2 AS ord,
@@ -17,7 +23,7 @@ mta AS (
         ROUND(AVG(mta_tax)::numeric, 2) AS average,
         MAX(mta_tax) AS maximum,
         MIN(mta_tax) AS minimum
-    FROM Price WHERE mta_tax > 0
+    FROM yellow_prices WHERE mta_tax > 0
 ),
 tip AS (
     SELECT 3 AS ord,
@@ -25,7 +31,7 @@ tip AS (
         ROUND(AVG(tip_amount)::numeric, 2) AS average,
         MAX(tip_amount) AS maximum,
         MIN(tip_amount) AS minimum
-    FROM Price WHERE tip_amount > 0
+    FROM yellow_prices WHERE tip_amount > 0
 ),
 fare AS (
     SELECT 4 AS ord,
@@ -33,7 +39,7 @@ fare AS (
         ROUND(AVG(fare_amount)::numeric, 2) AS average,
         MAX(fare_amount) AS maximum,
         MIN(fare_amount) AS minimum
-    FROM Price WHERE fare_amount > 0
+    FROM yellow_prices WHERE fare_amount > 0
 ),
 tolls AS (
     SELECT 5 AS ord,
@@ -41,7 +47,7 @@ tolls AS (
         ROUND(AVG(tolls_amount)::numeric, 2) AS average,
         MAX(tolls_amount) AS maximum,
         MIN(tolls_amount) AS minimum
-    FROM Price WHERE tolls_amount > 0
+    FROM yellow_prices WHERE tolls_amount > 0
 ),
 congestion AS (
     SELECT 6 AS ord,
@@ -49,7 +55,7 @@ congestion AS (
         ROUND(AVG(congestion_surcharge)::numeric, 2) AS average,
         MAX(congestion_surcharge) AS maximum,
         MIN(congestion_surcharge) AS minimum
-    FROM Price WHERE congestion_surcharge > 0
+    FROM yellow_prices WHERE congestion_surcharge > 0
 ),
 improvement AS (
     SELECT 7 AS ord,
@@ -57,7 +63,7 @@ improvement AS (
         ROUND(AVG(improvement_surcharge)::numeric, 2) AS average,
         MAX(improvement_surcharge) AS maximum,
         MIN(improvement_surcharge) AS minimum
-    FROM Price WHERE improvement_surcharge > 0
+    FROM yellow_prices WHERE improvement_surcharge > 0
 ),
 airport AS (
     SELECT 8 AS ord,
@@ -65,7 +71,7 @@ airport AS (
         ROUND(AVG(airport_fee)::numeric, 2) AS average,
         MAX(airport_fee) AS maximum,
         MIN(airport_fee) AS minimum
-    FROM Price WHERE airport_fee > 0
+    FROM yellow_prices WHERE airport_fee > 0
 ),
 extra AS (
     SELECT 9 AS ord,
@@ -73,7 +79,7 @@ extra AS (
         ROUND(AVG(extra)::numeric, 2) AS average,
         MAX(extra) AS maximum,
         MIN(extra) AS minimum
-    FROM Price WHERE extra > 0
+    FROM yellow_prices WHERE extra > 0
 ),
 unioned_prices AS (
     SELECT ord, price_class, average, maximum, minimum FROM total
@@ -86,7 +92,6 @@ unioned_prices AS (
     UNION SELECT ord, price_class, average, maximum, minimum FROM airport
     UNION SELECT ord, price_class, average, maximum, minimum FROM extra
 )
-
 SELECT ord, price_class, average, maximum, minimum
 FROM unioned_prices
 ORDER BY ord;

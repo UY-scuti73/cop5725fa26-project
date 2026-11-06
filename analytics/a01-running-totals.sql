@@ -12,8 +12,12 @@ SELECT v.vendor_id, v.vendor_name,
         COALESCE(SUM(t.distance), 0) - LAG(COALESCE(SUM(t.distance), 0), 1) OVER (
             ORDER BY v.vendor_id
         ) AS change
-FROM trip t
+FROM (
+    SELECT *
+    FROM Taxi_Trip
+    WHERE service = 'yellow'
+) t
 FULL JOIN Vendor v
-ON t.vendor_id = v.vendor_id
+    ON t.vendor_id = v.vendor_id
 GROUP BY v.vendor_id, v.vendor_name
-ORDER BY vendor_id
+ORDER BY v.vendor_id;
