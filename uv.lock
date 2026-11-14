@@ -30,6 +30,7 @@ dependencies = [
     { name = "duckdb" },
     { name = "loguru" },
     { name = "pandas" },
+    { name = "psycopg", extra = ["binary"] },
     { name = "pyarrow" },
     { name = "python-dotenv" },
 ]
@@ -44,6 +45,7 @@ requires-dist = [
     { name = "duckdb" },
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "pandas" },
+    { name = "psycopg", extras = ["binary"] },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'" },
     { name = "pyarrow" },
     { name = "python-dotenv", specifier = ">=1.2.4" },

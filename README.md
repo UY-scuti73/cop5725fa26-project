@@ -104,3 +104,53 @@ Full information about queries at `analytics/README.md`
 Some of the recommendations made in `project1grade-UYScuti_73.md` are intended to be implemented
 in between P2 and P3 when I have more time. The critical fixes like adding green taxi data
 and imports have been implemented.
+
+# Project 3
+
+## Tuning Markdown File
+Tuning File: `tuning.md`
+
+## Notable Improvements
+
+## Default Row Cap
+Rows were capped at 5000 but the queries mostly generated
+selections that got nowhere near 5000. My computer was fine.
+
+## Reproduction Recipe
+Everything is ran through `run_benchmarks.sh`. To do it, open
+a Git Bash Terminal and run the following command:
+
+```
+bash run_benchmarks.sh
+```
+
+If loading from an empty database run these commands together:
+
+```
+uv run --env-file .env load.py
+bash run_benchmarks.sh
+```
+
+This is the contents of `run_benchmarks.sh`:
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run from the project root (where .env and bench/ are located).
+uv run --env-file .env bench/changes.py after
+uv run --env-file .env bench/benchmark.py before
+uv run --env-file .env bench/changes.py before
+uv run --env-file .env bench/benchmark.py after
+uv run --env-file .env bench/changes.py after
+```
+
+## Requirements
+
+Aggregations: `[b01, b04, b06, b08]`
+
+Joins Across Tables: `[b02, b04]`
+
+Ranges: `[b03, b04, b05]`
+
+Point Lookups: `[b05, b07]`
+
