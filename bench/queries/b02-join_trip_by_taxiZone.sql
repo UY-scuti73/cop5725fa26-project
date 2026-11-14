@@ -1,7 +1,7 @@
 -- b02-join_trip_by_taxiZone.sql
 -- Question: What is the largest trip distances for trips that started at each borough?
 -- Pattern: Using the row_number window function.
--- Requirement(s): Joins Across Tables
+-- Requirement(s): Joins Across Tables, Point Lookup
 
 WITH ranked_trips AS (
     SELECT

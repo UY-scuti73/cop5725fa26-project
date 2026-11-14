@@ -111,6 +111,11 @@ and imports have been implemented.
 Tuning File: `tuning.md`
 
 ## Notable Improvements
+There were some runs which improved dramatically. `b07` and `b08` were especially optimistic.
+These improved on an order of magnitude of $10^3$ and $10^5$. These were caused because
+the index was able to properly tackle the bottleneck, unlike the other queries which only
+slightly helped the overall runtime, but did not open the bottleneck. But of those, `b05`
+performed the best with a $1.78$ times speedup.
 
 ## Default Row Cap
 Rows were capped at 5000 but the queries mostly generated
@@ -152,5 +157,5 @@ Joins Across Tables: `[b02, b04]`
 
 Ranges: `[b03, b04, b05]`
 
-Point Lookups: `[b05, b07]`
+Point Lookups: `[b02, b05, b07]`
 

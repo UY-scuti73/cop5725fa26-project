@@ -1,9 +1,9 @@
 query,runs,cold_execution_ms,warm_median_execution_ms
-b01-agg-vendors-by-distance,5,1469.69,1419.61
-b02-join_trip_by_taxiZone,5,20404.23,10046.23
-b03-range_tripPoint_by_tripDistance,5,18218.68,20058.06
-b04-join_trip_by_taxiZone,5,12054.19,12999.71
-b05-lookup_trip_by_tripTime,5,25170.41,21082.75
-b06-agg-cost-by-taxiZone,5,33891.15,27588.32
-b07-lookup_taxiTrip_by_cost,5,15304.98,9783.71
-b08-agg-trip-by-tripDateAvg,5,437.82,173.44
+b01-agg-vendors-by-distance,2,1573.43,1529.54
+b02-join_trip_by_taxiZone,2,18832.13,18428.62
+b03-range_tripPoint_by_tripDistance,2,4146.02,6869.71
+b04-join_trip_by_taxiZone,2,1244.73,1244.66
+b05-lookup_trip_by_tripTime,2,1247.88,1141.22
+b06-agg-cost-by-taxiZone,2,29544.15,30936.55
+b07-lookup_taxiTrip_by_cost,2,12292.94,12681.11
+b08-agg-trip-by-tripDateAvg,2,151.03,154.11

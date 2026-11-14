@@ -7,7 +7,9 @@ WITH zone_averages AS (
     SELECT
         tz.taxi_zone,
         tz.zone_name,
-        AVG(p.total_amount) AS zone_average
+        AVG(p.total_amount) AS zone_average,
+        MAX(p.total_amount) AS zone_max,
+        MIN(p.total_amount) AS zone_min
     FROM Trip_Point tp
     JOIN Taxi_Trip t
         ON t.trip_id = tp.trip_id
@@ -22,6 +24,8 @@ WITH zone_averages AS (
 SELECT
     taxi_zone,
     zone_name,
+    zone_max,
+    zone_min,
     ROUND(zone_average, 2),
     ROUND(PERCENT_RANK() OVER (ORDER BY zone_average)::numeric, 3) AS percentile,
     ROUND(CUME_DIST() OVER (ORDER BY zone_average)::numeric, 3) AS cumulative_distance

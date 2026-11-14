@@ -1,69 +1,69 @@
-WindowAgg  (cost=41567.80..41567.84 rows=2 width=76) (actual time=170.562..172.269 rows=2.00 loops=1)
+WindowAgg  (cost=41567.80..41567.84 rows=2 width=76) (actual time=153.988..154.059 rows=2.00 loops=1)
   Output: (date(tp.trip_time)), (count(*)), round((avg((count(*))) OVER w1), 2), round(avg((count(*))) OVER w2, 2)
   Window: w2 AS (ORDER BY (date(tp.trip_time)) RANGE BETWEEN '4 days'::interval PRECEDING AND CURRENT ROW)
   Storage: Memory  Maximum Storage: 17kB
-  Buffers: shared hit=1484 read=20498
-  ->  WindowAgg  (cost=41567.77..41567.80 rows=2 width=44) (actual time=170.543..172.249 rows=2.00 loops=1)
+  Buffers: shared hit=1778 read=20204
+  ->  WindowAgg  (cost=41567.77..41567.80 rows=2 width=44) (actual time=153.976..154.046 rows=2.00 loops=1)
         Output: (date(tp.trip_time)), (count(*)), avg((count(*))) OVER w1
         Window: w1 AS (ORDER BY (date(tp.trip_time)) ROWS BETWEEN '4'::bigint PRECEDING AND CURRENT ROW)
         Storage: Memory  Maximum Storage: 17kB
-        Buffers: shared hit=1484 read=20498
-        ->  GroupAggregate  (cost=41567.73..41567.77 rows=2 width=12) (actual time=170.529..172.234 rows=2.00 loops=1)
+        Buffers: shared hit=1778 read=20204
+        ->  GroupAggregate  (cost=41567.73..41567.77 rows=2 width=12) (actual time=153.940..154.010 rows=2.00 loops=1)
               Output: (date(tp.trip_time)), count(*)
               Group Key: (date(tp.trip_time))
-              Buffers: shared hit=1484 read=20498
-              ->  Sort  (cost=41567.73..41567.74 rows=2 width=4) (actual time=170.519..172.223 rows=2.00 loops=1)
+              Buffers: shared hit=1778 read=20204
+              ->  Sort  (cost=41567.73..41567.74 rows=2 width=4) (actual time=153.932..154.001 rows=2.00 loops=1)
                     Output: (date(tp.trip_time))
                     Sort Key: (date(tp.trip_time))
                     Sort Method: quicksort  Memory: 25kB
-                    Buffers: shared hit=1484 read=20498
-                    ->  Gather  (cost=1000.87..41567.72 rows=2 width=4) (actual time=164.042..172.217 rows=2.00 loops=1)
+                    Buffers: shared hit=1778 read=20204
+                    ->  Gather  (cost=1000.87..41567.72 rows=2 width=4) (actual time=27.961..153.994 rows=2.00 loops=1)
                           Output: (date(tp.trip_time))
                           Workers Planned: 2
                           Workers Launched: 2
-                          Buffers: shared hit=1484 read=20498
-                          ->  Nested Loop  (cost=0.86..40567.52 rows=1 width=4) (actual time=95.751..136.844 rows=0.67 loops=3)
+                          Buffers: shared hit=1778 read=20204
+                          ->  Nested Loop  (cost=0.86..40567.52 rows=1 width=4) (actual time=56.761..130.881 rows=0.67 loops=3)
                                 Output: date(tp.trip_time)
                                 Inner Unique: true
                                 Join Filter: (p.trip_id = t.trip_id)
-                                Buffers: shared hit=1484 read=20498
-                                Worker 0:  actual time=101.977..101.979 rows=0.00 loops=1
-                                  Buffers: shared hit=91 read=4581
-                                Worker 1:  actual time=21.441..142.426 rows=1.00 loops=1
-                                  Buffers: shared hit=454 read=9229
-                                ->  Nested Loop  (cost=0.43..40567.03 rows=1 width=24) (actual time=95.737..136.829 rows=0.67 loops=3)
+                                Buffers: shared hit=1778 read=20204
+                                Worker 0:  actual time=123.236..123.238 rows=0.00 loops=1
+                                  Buffers: shared hit=856 read=7364
+                                Worker 1:  actual time=19.308..119.691 rows=1.00 loops=1
+                                  Buffers: shared hit=301 read=5717
+                                ->  Nested Loop  (cost=0.43..40567.03 rows=1 width=24) (actual time=56.736..130.855 rows=0.67 loops=3)
                                       Output: p.trip_id, tp.trip_time, tp.trip_id
                                       Inner Unique: true
-                                      Buffers: shared hit=1475 read=20498
-                                      Worker 0:  actual time=101.976..101.978 rows=0.00 loops=1
-                                        Buffers: shared hit=91 read=4581
-                                      Worker 1:  actual time=21.414..142.399 rows=1.00 loops=1
-                                        Buffers: shared hit=449 read=9229
-                                      ->  Parallel Seq Scan on public.payment p  (cost=0.00..40561.71 rows=1 width=8) (actual time=95.710..136.801 rows=0.67 loops=3)
+                                      Buffers: shared hit=1769 read=20204
+                                      Worker 0:  actual time=123.236..123.237 rows=0.00 loops=1
+                                        Buffers: shared hit=856 read=7364
+                                      Worker 1:  actual time=19.290..119.671 rows=1.00 loops=1
+                                        Buffers: shared hit=296 read=5717
+                                      ->  Parallel Seq Scan on public.payment p  (cost=0.00..40561.71 rows=1 width=8) (actual time=56.714..130.831 rows=0.67 loops=3)
                                             Output: p.trip_id, p.payment_type, p.rate_code_id
                                             Filter: (p.rate_code_id = 6)
                                             Rows Removed by Filter: 1190253
-                                            Buffers: shared hit=1466 read=20498
-                                            Worker 0:  actual time=101.976..101.976 rows=0.00 loops=1
-                                              Buffers: shared hit=91 read=4581
-                                            Worker 1:  actual time=21.366..142.349 rows=1.00 loops=1
-                                              Buffers: shared hit=444 read=9229
-                                      ->  Index Scan using trip_point_pkey on public.trip_point tp  (cost=0.43..10.21 rows=2 width=16) (actual time=0.035..0.036 rows=1.00 loops=2)
+                                            Buffers: shared hit=1760 read=20204
+                                            Worker 0:  actual time=123.234..123.235 rows=0.00 loops=1
+                                              Buffers: shared hit=856 read=7364
+                                            Worker 1:  actual time=19.249..119.630 rows=1.00 loops=1
+                                              Buffers: shared hit=291 read=5717
+                                      ->  Index Scan using trip_point_pkey on public.trip_point tp  (cost=0.43..10.21 rows=2 width=16) (actual time=0.029..0.029 rows=1.00 loops=2)
                                             Output: tp.trip_id, tp.trip_type, tp.taxi_zone, tp.trip_time
                                             Index Cond: ((tp.trip_id = p.trip_id) AND (tp.trip_type = 'Pickup'::text))
                                             Index Searches: 2
                                             Buffers: shared hit=9
-                                            Worker 1:  actual time=0.046..0.046 rows=1.00 loops=1
+                                            Worker 1:  actual time=0.038..0.038 rows=1.00 loops=1
                                               Buffers: shared hit=5
-                                ->  Index Scan using taxi_trip_pkey on public.taxi_trip t  (cost=0.43..0.48 rows=1 width=8) (actual time=0.016..0.017 rows=1.00 loops=2)
+                                ->  Index Scan using taxi_trip_pkey on public.taxi_trip t  (cost=0.43..0.48 rows=1 width=8) (actual time=0.014..0.014 rows=1.00 loops=2)
                                       Output: t.trip_id, t.trip_type, t.passenger_cnt, t.duration, t.distance, t.flag, t.vendor_id, t.service
                                       Index Cond: (t.trip_id = tp.trip_id)
                                       Filter: (t.service = 'yellow'::text)
                                       Index Searches: 2
                                       Buffers: shared hit=9
-                                      Worker 1:  actual time=0.023..0.023 rows=1.00 loops=1
+                                      Worker 1:  actual time=0.016..0.017 rows=1.00 loops=1
                                         Buffers: shared hit=5
 Planning:
   Buffers: shared hit=40
-Planning Time: 0.559 ms
-Execution Time: 172.314 ms
+Planning Time: 0.670 ms
+Execution Time: 154.107 ms

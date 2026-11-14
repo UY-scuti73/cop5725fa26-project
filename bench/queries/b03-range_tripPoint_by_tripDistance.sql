@@ -1,5 +1,5 @@
 -- b03-range_tripPoint_by_tripDistance.sql
--- Question: What is the change in trip count for each day before and after the current day in Manhattan?
+-- Question: What is the change in trip count for each day before and after the current day in Manhattan on the first week?
 -- Pattern: Subtracting the count from the lag and lead functions.
 -- Requirement(s): Range Queries
 
@@ -15,7 +15,7 @@ WITH timestamps AS (
     WHERE tz.borough = 'Manhattan'
       AND tp.trip_type = 'Pickup'
       AND tp.trip_time >= '2024-04-01'
-      AND tp.trip_time < '2024-05-01'
+      AND tp.trip_time < '2024-04-08'
       AND t.service = 'yellow'
     GROUP BY DATE(tp.trip_time)
 )

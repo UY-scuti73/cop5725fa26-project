@@ -1,5 +1,5 @@
 -- b04-join_trip_by_taxiZone.sql
--- Question: What is the total passenger count for each taxi zone within the first 7 days of April?
+-- Question: What is the total passenger count for each taxi zone within the first day of April?
 -- Pattern: Identifying in range ID's, then creating a subquery, to sum them all together.
 -- Requirement(s): Joins Across Tables, Range Queries, Aggregations
 
@@ -13,7 +13,7 @@ WITH in_range_trips AS (
         ON t.trip_id = pickup.trip_id
     WHERE pickup.trip_type = 'Pickup'
       AND pickup.trip_time >= '2024-04-01'
-      AND dropoff.trip_time < '2024-04-08'
+      AND dropoff.trip_time < '2024-04-02'
       AND t.service = 'yellow'
 )
 SELECT
