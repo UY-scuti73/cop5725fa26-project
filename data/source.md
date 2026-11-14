@@ -38,3 +38,15 @@ NYC is a trademark and service mark of the City of New York.
 # Update Frequency
 Since these are entries for a month that happened over two
 years ago, I don't think that it will continue to be updated.
+
+# Updated Guide For P3
+
+In order to get this source, download the parquet files for yellow,
+green, for hire vehicles, and high volume for hire vehicles at for 2024-04:
+https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+
+Put this data once downloaded into `data/source`
+
+Rename `yellow_tripdata_2024-04` to `taxi_yellow-04.parquet`
+
+The other lookup tables are already in `data/source`

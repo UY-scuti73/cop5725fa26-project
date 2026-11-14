@@ -23,21 +23,21 @@ server_version                          18.6 (Debian 18.6-1.pgdg13+2)
 shared_buffers                          128MB
 track_io_timing                         off
 work_mem                                4MB
-table:flag                              12 rows, 32 kB, last analyze 2026-11-14 10:09:49.496841-05
-table:for_hire_trip                     3415541 rows, 356 MB, last analyze 2026-11-14 10:09:49.357616-05
-table:green_trip                        56471 rows, 3720 kB, last analyze 2026-11-14 10:09:49.477192-05
-table:hv_licence                        5 rows, 32 kB, last analyze 2026-11-14 10:09:49.361042-05
-table:licence_number                    433 rows, 56 kB, last analyze 2026-11-14 10:09:49.362779-05
-table:payment                           3570760 rows, 343 MB, last analyze 2026-11-14 10:09:51.114186-05
-table:payment_type                      7 rows, 32 kB, last analyze 2026-11-14 10:09:51.115345-05
-table:price                             5552746 rows, 1075 MB, last analyze 2026-11-14 10:09:51.434662-05
-table:rate_code                         7 rows, 32 kB, last analyze 2026-11-14 10:09:51.11648-05
-table:taxi_trip                         3573330 rows, 359 MB, last analyze 2026-11-14 10:09:50.776225-05
-table:taxi_zone                         265 rows, 48 kB, last analyze 2026-11-14 10:09:51.003727-05
-table:trip                              6979102 rows, 486 MB, last analyze 2026-11-14 10:09:50.545095-05
-table:trip_point                        13975259 rows, 1931 MB, last analyze 2026-11-14 10:09:51.002527-05
-table:trip_type                         2 rows, 32 kB, last analyze 2026-11-14 10:09:50.77734-05
-table:vendor                            4 rows, 32 kB, last analyze 2026-11-14 10:09:50.777848-05
+table:flag                              12 rows, 32 kB, last analyze 2026-11-14 11:47:55.328696-05
+table:for_hire_trip                     3423348 rows, 356 MB, last analyze 2026-11-14 11:47:55.22032-05
+table:green_trip                        56471 rows, 3720 kB, last analyze 2026-11-14 11:47:55.31174-05
+table:hv_licence                        5 rows, 32 kB, last analyze 2026-11-14 11:47:55.220886-05
+table:licence_number                    433 rows, 56 kB, last analyze 2026-11-14 11:47:55.221941-05
+table:payment                           3570760 rows, 343 MB, last analyze 2026-11-14 11:47:56.169474-05
+table:payment_type                      7 rows, 32 kB, last analyze 2026-11-14 11:47:56.170018-05
+table:price                             5544510 rows, 1075 MB, last analyze 2026-11-14 11:47:56.485429-05
+table:rate_code                         7 rows, 32 kB, last analyze 2026-11-14 11:47:56.170443-05
+table:taxi_trip                         3572577 rows, 359 MB, last analyze 2026-11-14 11:47:55.81147-05
+table:taxi_zone                         265 rows, 80 kB, last analyze 2026-11-14 11:47:56.049364-05
+table:trip                              6977962 rows, 486 MB, last analyze 2026-11-14 11:47:55.649614-05
+table:trip_point                        13982754 rows, 1931 MB, last analyze 2026-11-14 11:47:56.048044-05
+table:trip_type                         2 rows, 32 kB, last analyze 2026-11-14 11:47:55.812193-05
+table:vendor                            4 rows, 32 kB, last analyze 2026-11-14 11:47:55.812615-05
 index:flag_pkey                         flag, 16 kB
 index:for_hire_trip_pkey                for_hire_trip, 73 MB
 index:green_trip_pkey                   green_trip, 1256 kB
@@ -48,6 +48,7 @@ index:idx_price_total_amount_desc_trip  price, 167 MB
 index:idx_trip_point_dropoff_time_trip  trip_point, 210 MB
 index:idx_trip_point_pickup_time_trip   trip_point, 270 MB
 index:idx_trip_point_pickup_zone_trip   trip_point, 210 MB
+index:idx_zone_borough                  taxi_zone, 32 kB
 index:licence_number_pkey               licence_number, 32 kB
 index:payment_pkey                      payment, 77 MB
 index:payment_type_pkey                 payment_type, 16 kB

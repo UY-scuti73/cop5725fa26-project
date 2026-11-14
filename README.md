@@ -136,6 +136,9 @@ uv run --env-file .env load.py
 bash run_benchmarks.sh
 ```
 
+But note you must download the 2024-04 data from the NYC taxi database
+and put it in `data/source`
+
 This is the contents of `run_benchmarks.sh`:
 ```bash
 #!/usr/bin/env bash

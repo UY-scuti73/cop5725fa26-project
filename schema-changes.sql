@@ -32,4 +32,7 @@ CREATE INDEX IF NOT EXISTS idx_price_total_amount_desc
 CREATE INDEX IF NOT EXISTS idx_price_total_amount_desc_trip
     ON Price (total_amount DESC, trip_id);
 
+CREATE INDEX IF NOT EXISTS idx_zone_borough
+    ON Taxi_Zone USING hash (borough);
+
 ANALYZE;

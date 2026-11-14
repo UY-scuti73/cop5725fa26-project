@@ -1,68 +1,68 @@
-Limit  (cost=224478.54..224478.66 rows=1 width=13) (actual time=12585.341..12680.421 rows=1.00 loops=1)
+Limit  (cost=224208.60..224208.72 rows=1 width=13) (actual time=11391.771..11486.491 rows=1.00 loops=1)
   Output: t.trip_id, p.total_amount
-  Buffers: shared hit=7246 read=108676, temp read=36105 written=36432
-  ->  Gather Merge  (cost=224478.54..634521.38 rows=3520694 width=13) (actual time=12580.376..12675.455 rows=1.00 loops=1)
+  Buffers: shared hit=10101 read=105821, temp read=36104 written=36404
+  ->  Gather Merge  (cost=224208.60..633104.36 rows=3510845 width=13) (actual time=11386.949..11481.668 rows=1.00 loops=1)
         Output: t.trip_id, p.total_amount
         Workers Planned: 2
         Workers Launched: 2
-        Buffers: shared hit=7246 read=108676, temp read=36105 written=36432
-        ->  Sort  (cost=223478.52..227145.91 rows=1466956 width=13) (actual time=12552.176..12552.225 rows=1.00 loops=3)
+        Buffers: shared hit=10101 read=105821, temp read=36104 written=36404
+        ->  Sort  (cost=223208.58..226865.71 rows=1462852 width=13) (actual time=11362.588..11362.732 rows=1.00 loops=3)
               Output: t.trip_id, p.total_amount
               Sort Key: p.total_amount DESC, t.trip_id
               Sort Method: top-N heapsort  Memory: 25kB
-              Buffers: shared hit=7246 read=108676, temp read=36105 written=36432
-              Worker 0:  actual time=12533.523..12533.529 rows=1.00 loops=1
+              Buffers: shared hit=10101 read=105821, temp read=36104 written=36404
+              Worker 0:  actual time=11350.637..11350.640 rows=1.00 loops=1
                 Sort Method: top-N heapsort  Memory: 25kB
                 JIT:
                   Functions: 12
                   Options: Inlining false, Optimization false, Expressions true, Deforming true
-                  Timing: Generation 0.530 ms (Deform 0.232 ms), Inlining 0.000 ms, Optimization 0.290 ms, Emission 5.313 ms, Total 6.133 ms
-                Buffers: shared hit=1977 read=34427, temp read=12214 written=11360
-              Worker 1:  actual time=12542.875..12542.879 rows=1.00 loops=1
+                  Timing: Generation 0.575 ms (Deform 0.209 ms), Inlining 0.000 ms, Optimization 0.270 ms, Emission 5.821 ms, Total 6.666 ms
+                Buffers: shared hit=3932 read=44097, temp read=13435 written=14896
+              Worker 1:  actual time=11356.628..11356.631 rows=1.00 loops=1
                 Sort Method: top-N heapsort  Memory: 25kB
                 JIT:
                   Functions: 12
                   Options: Inlining false, Optimization false, Expressions true, Deforming true
-                  Timing: Generation 0.538 ms (Deform 0.225 ms), Inlining 0.000 ms, Optimization 0.316 ms, Emission 5.543 ms, Total 6.398 ms
-                Buffers: shared hit=2382 read=35197, temp read=11324 written=11944
-              ->  Parallel Hash Join  (cost=78878.22..216143.74 rows=1466956 width=13) (actual time=11569.937..12314.200 rows=1171429.67 loops=3)
+                  Timing: Generation 1.283 ms (Deform 0.264 ms), Inlining 0.000 ms, Optimization 0.296 ms, Emission 5.296 ms, Total 6.875 ms
+                Buffers: shared hit=3136 read=31165, temp read=12277 written=10816
+              ->  Parallel Hash Join  (cost=78740.49..215894.32 rows=1462852 width=13) (actual time=10428.864..11119.732 rows=1171429.67 loops=3)
                     Output: t.trip_id, p.total_amount
                     Inner Unique: true
                     Hash Cond: (p.trip_id = t.trip_id)
-                    Buffers: shared hit=7216 read=108676, temp read=36105 written=36432
-                    Worker 0:  actual time=11573.429..12299.141 rows=1157201.00 loops=1
-                      Buffers: shared hit=1962 read=34427, temp read=12214 written=11360
-                    Worker 1:  actual time=11560.004..12314.428 rows=1097209.00 loops=1
-                      Buffers: shared hit=2367 read=35197, temp read=11324 written=11944
-                    ->  Parallel Seq Scan on public.price p  (cost=0.00..102867.46 rows=2313546 width=13) (actual time=0.090..285.927 rows=1848021.33 loops=3)
+                    Buffers: shared hit=10071 read=105821, temp read=36104 written=36404
+                    Worker 0:  actual time=10422.551..11108.023 rows=1280939.00 loops=1
+                      Buffers: shared hit=3917 read=44097, temp read=13435 written=14896
+                    Worker 1:  actual time=10427.264..11080.615 rows=1172829.00 loops=1
+                      Buffers: shared hit=3121 read=31165, temp read=12277 written=10816
+                    ->  Parallel Seq Scan on public.price p  (cost=0.00..102824.93 rows=2309293 width=13) (actual time=0.036..302.954 rows=1848021.33 loops=3)
                           Output: p.total_amount, p.trip_id
-                          Buffers: shared hit=1243 read=78489
-                          Worker 0:  actual time=0.052..213.304 rows=1664356.00 loops=1
-                            Buffers: shared hit=168 read=23952
-                          Worker 1:  actual time=0.118..337.138 rows=1803996.00 loops=1
-                            Buffers: shared hit=502 read=25394
-                    ->  Parallel Hash  (cost=54810.27..54810.27 rows=1466956 width=8) (actual time=5741.367..5741.368 rows=1171429.67 loops=3)
+                          Buffers: shared hit=2778 read=76954
+                          Worker 0:  actual time=0.025..302.005 rows=2479288.00 loops=1
+                            Buffers: shared hit=1244 read=34489
+                          Worker 1:  actual time=0.041..310.094 rows=1550203.00 loops=1
+                            Buffers: shared hit=838 read=21665
+                    ->  Parallel Hash  (cost=54739.84..54739.84 rows=1462852 width=8) (actual time=4965.814..4965.814 rows=1171429.67 loops=3)
                           Output: t.trip_id
                           Buckets: 262144  Batches: 32  Memory Usage: 6400kB
-                          Buffers: shared hit=5973 read=30187, temp written=11868
-                          Worker 0:  actual time=5725.552..5725.553 rows=1180152.00 loops=1
-                            Buffers: shared hit=1794 read=10475, temp written=3968
-                          Worker 1:  actual time=5734.639..5734.640 rows=1170088.00 loops=1
-                            Buffers: shared hit=1865 read=9803, temp written=3960
-                          ->  Parallel Seq Scan on public.taxi_trip t  (cost=0.00..54810.27 rows=1466956 width=8) (actual time=3.810..198.477 rows=1171429.67 loops=3)
+                          Buffers: shared hit=7293 read=28867, temp written=11840
+                          Worker 0:  actual time=4954.857..4954.858 rows=1164536.00 loops=1
+                            Buffers: shared hit=2673 read=9608, temp written=3932
+                          Worker 1:  actual time=4958.996..4958.997 rows=1166057.00 loops=1
+                            Buffers: shared hit=2283 read=9500, temp written=3936
+                          ->  Parallel Seq Scan on public.taxi_trip t  (cost=0.00..54739.84 rows=1462852 width=8) (actual time=3.978..203.113 rows=1171429.67 loops=3)
                                 Output: t.trip_id
                                 Filter: (t.service = 'yellow'::text)
                                 Rows Removed by Filter: 18824
-                                Buffers: shared hit=5973 read=30187
-                                Worker 0:  actual time=5.580..200.011 rows=1180152.00 loops=1
-                                  Buffers: shared hit=1794 read=10475
-                                Worker 1:  actual time=5.832..199.016 rows=1170088.00 loops=1
-                                  Buffers: shared hit=1865 read=9803
+                                Buffers: shared hit=7293 read=28867
+                                Worker 0:  actual time=6.133..207.662 rows=1164536.00 loops=1
+                                  Buffers: shared hit=2673 read=9608
+                                Worker 1:  actual time=5.727..201.606 rows=1166057.00 loops=1
+                                  Buffers: shared hit=2283 read=9500
 Planning:
   Buffers: shared hit=12
-Planning Time: 0.311 ms
+Planning Time: 0.259 ms
 JIT:
   Functions: 37
   Options: Inlining false, Optimization false, Expressions true, Deforming true
-  Timing: Generation 1.669 ms (Deform 0.720 ms), Inlining 0.000 ms, Optimization 0.914 ms, Emission 15.580 ms, Total 18.163 ms
-Execution Time: 12681.112 ms
+  Timing: Generation 2.447 ms (Deform 0.727 ms), Inlining 0.000 ms, Optimization 0.846 ms, Emission 15.719 ms, Total 19.013 ms
+Execution Time: 11487.146 ms

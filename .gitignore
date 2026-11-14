@@ -2,7 +2,3 @@
 .env
 .venv/
 data/raw
-data/source
-
-data/source/fhv_tripdata_2024-04.parquet
-data/source/fhvhv_tripdata_2024-04.parquet

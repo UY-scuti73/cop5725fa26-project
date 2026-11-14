@@ -254,7 +254,7 @@ of features that I could use to showcase indexing, and have a lot of P3 requirem
 
 ## Results Graphs
 
-![img](bench/analysis/graph.png)
+![img](bench/analysis/graph_old.png)
 Information of each subquery and how well it performed, before and after the optimizations. 
 As well as the differences and ratio speedups.
 
@@ -276,7 +276,13 @@ the performance.
 I tried to use a range of different indexes, from a hash index for trip_id's
 to BRIN on the dates, but each time they took a long time to load into the database
 and negatively impacted the results. I could not find a way to use a non Btree
-index without it making the runs worse.
+index without it making the runs worse. 
+
+This was demonstrated by the borough hash index. This graph was rerun with this data, but
+the tables and analysis were from a run before the hash index was added. The graph is like this
+now.
+
+![img](bench/analysis/graph.png)
 
 ## Double indexes
 
