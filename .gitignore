@@ -2,4 +2,4 @@
 .env
 .venv/
 data/raw
-data/source
+data/source/
