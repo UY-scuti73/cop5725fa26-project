@@ -9,6 +9,7 @@ dependencies = [
     "pyarrow",
     "python-dotenv>=1.2.4",
     "psycopg[binary]",
+    "dash>=4.5.2",
 ]
 
 [project.optional-dependencies]

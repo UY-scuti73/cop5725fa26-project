@@ -1,0 +1,4 @@
+# Generated on first run; rebuild with: uv run final/ARTIFACT/app.py --rebuild-test-db
+cache/
+test_data/
+__pycache__/

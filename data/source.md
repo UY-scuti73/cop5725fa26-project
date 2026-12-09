@@ -32,8 +32,23 @@ City of New York. 2025 All Rights Reserved.
 NYC is a trademark and service mark of the City of New York.
 
 # Row/Column Count
-- Row Count: 2,964,624
+
+## Yellow Taxi Data
+- Row Count: 3,514,289
 - Column Count: 19
+
+## Green Taxi Data
+- Row Count: 56,471
+- Column Count: 20
+
+## For Hire Vehicles Data
+- Row Count: 1,444,626
+- Column Count: 7
+
+## High Volume For Hire Vehicles Data
+- Row Count: 19,733,038
+- Rows Used For Project: 1,973,303
+- Column Count: 24
 
 # Update Frequency
 Since these are entries for a month that happened over two

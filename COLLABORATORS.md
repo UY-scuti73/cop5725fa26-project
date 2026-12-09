@@ -8,6 +8,9 @@ meaningful and inciteful information about the bottleneck and improvements. It
 was also used to make slight suggestions to the indexes and make some recommendations
 when indexes weren't performing as well as I had hoped.
 
+**Claude Code** was used to develop and modify the map application using the database and queries
+constructed throughout the rest of the semester.
+
 # Classmates
 None
 
@@ -15,4 +18,5 @@ None
 None
 
 # Other Resources
-None
+**UF Professor:  Nicolas Gauthier** gave me guidance and suggestions for the map application.
+Gave me suggestions to add a hierarchical edge bundling setting and an animation for the flow map.
