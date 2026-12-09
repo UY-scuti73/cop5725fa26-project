@@ -9,7 +9,7 @@ was also used to make slight suggestions to the indexes and make some recommenda
 when indexes weren't performing as well as I had hoped.
 
 **Claude Code** was used to develop and modify the map application using the database and queries
-constructed throughout the rest of the semester.
+constructed throughout the rest of the semester. As well as create the `run_all.sh` batch file and some other minor automation.
 
 # Classmates
 None

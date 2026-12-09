@@ -162,3 +162,29 @@ Ranges: `[b03, b04, b05]`
 
 Point Lookups: `[b02, b05, b07]`
 
+# Final Project
+
+## Title
+
+NYC Interactive Taxi Map
+
+## Project Summary
+
+The final artifact is an interactive taxi map using the
+NYC taxi information database constructed throughout the semester.
+It uses modified queries from P1 - P3 in conjunction with a python leaflet map, 
+dash settings options, and 4 unique views that displays a variety of different information.
+Claude code was used as a tool to implement the map and modify my queries to be versitile
+and develop a project that realized my vision for the dataset.
+
+## Start command
+
+```
+./run_all.sh
+```
+
+## Sample Data
+
+Sample data takes every nth trip from each transportation file to get to the 10,000 threshold. So it should
+still have significant informational integrity. It does not just take values from one day, but throughout the whole
+month of April 2024.

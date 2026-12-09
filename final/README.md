@@ -299,7 +299,7 @@ Each check prints `PASS` or `FAIL`. The run ends with "All checks passed."
 Start the app (`uv run final/ARTIFACT/app.py`) and follow these steps in the
 browser tab that opens.
 
-1. **Area stats.** The map opens coloured by *Average total cost*.
+1. **Area stats.** The map opens colored by *Average total cost*.
    - Hover a few zones to see their names and values.
    - Click **JFK Airport**. The right panel shows its detail view, and the
      hour chart switches to that zone.
