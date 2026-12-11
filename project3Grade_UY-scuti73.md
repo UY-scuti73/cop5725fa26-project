@@ -1,47 +1,65 @@
 # Project 3 notes for Jacob Busekrus
 
-These notes list what worked, what cost points, tips that did not cost points, and what to take into the final project.
-
-Graded commit: `v3` at `b5a4306711` (2026-11-14 12:02).
+Graded commit: `v3` at `b5a4306` (2026-11-14 12:02 EST).
+No points were taken for lateness.
 
 ## Score
 
-| Area | Points | Out of | How the points were assigned |
-|---|---|---|---|
-| Workload selection | 8 | 10 | [-1] workload mix short: range=1 (need 2-3); [-1] file names off the bNN-{lookup,range,agg,join}-slug pattern: b02-join_trip_by_taxiZone.sql, b03-range_tripPoint_by_tripDistance.sql, b04-join_trip_by_taxiZone.sql, b05-lookup_trip_by_tripTime.sql |
-| Baseline measurements | 15 | 15 |  |
-| Tuning interventions | 25 | 25 |  |
-| Post-tuning measurements | 15 | 15 |  |
-| tuning.md narrative | 25 | 25 |  |
-| Repo hygiene | 9 | 10 | [-1] load.py has no row-cap environment variable |
-| Total | 97 | 100 | |
+| Area | Points | Out of |
+|---|---|---|
+| Workload selection | 8 | 10 |
+| Baseline measurements | 15 | 15 |
+| Tuning interventions | 25 | 25 |
+| Post-tuning measurements | 15 | 15 |
+| `tuning.md` narrative | 25 | 25 |
+| Repo hygiene | 9 | 10 |
+| Total | 97 | 100 |
 
 ## What worked well
 
-- `bench/queries/` has 8 files (2 lookup, 1 range, 3 agg, 2 join): `b01-agg-vendors-by-distance`, `b02-join_trip_by_taxiZone`, `b03-range_tripPoint_by_tripDistance`, `b04-join_trip_by_taxiZone`, `b05-lookup_trip_by_tripTime`, `b06-agg-cost-by-taxiZone`, `b07-lookup_taxiTrip_by_cost`, `b08-agg-trip-by-tripDateAvg`.
-- `schema-changes.sql` creates HASH, partial on `idx_trip_point_pickup_time_trip`, `idx_trip_point_pickup_zone_trip`, `idx_trip_point_dropoff_time_trip`, `idx_payment_rate_code_trip`, `idx_price_total_amount_desc`, `idx_price_total_amount_desc_trip`, `idx_zone_borough`.
-- Warm medians from the committed summary.csv files improved on b07-lookup_taxiTrip_by_cost: warm median 11647.05 ms to 0.03 ms (388235.0x); b08-agg-trip-by-tripDateAvg: warm median 142.31 ms to 0.10 ms (1423.1x); b05-lookup_trip_by_tripTime: warm median 1184.79 ms to 624.71 ms (1.9x).
-- `tuning.md` is the narrative report. It is the place a reviewer reads hypotheses against the plans in `bench/before/` and `bench/after/`.
-- `bench/before/` and `bench/after/` contain environment.txt, timings.csv, summary.csv, and a plan file per query.
-- Repository: tag `v3` points at `b5a4306711`, `bench/benchmark.py` matches the given script, and `.env` is not committed.
+- Our rerun on HiPerGator reproduced your largest gains. The warm median for `b07` fell from 1564 ms to 0.02 ms and `b08` from 73 ms to 0.05 ms.
+- The partial indexes on pickup and dropoff time turn sequential scans of `trip_point` into index-only scans in `b03`, `b04` and `b05`. The rerun of `b04` fell from 605 ms to 394 ms.
+- You wrote a hypothesis for all 8 queries.
+- You reported that the hash and BRIN trials did not help.
+- The undo file returns the database to its starting indexes.
 
 ## What cost points
 
-### Workload selection
+### Workload selection (-2)
 
-Workload mix short: range=1 (need 2-3)
+- The page asks for 2 to 3 point lookups. `b02`, `b05` and `b07` are labelled as lookups, and they rank or sort large sets of trips. Only `b08` filters to a few rows by value. A lookup of one trip by `trip_id` would count.
+- `b02`, `b03`, `b04`, `b05` and `b07` use an underscore after the pattern word. The form is `bNN-join-...`, with hyphens.
 
-File names off the bNN-{lookup,range,agg,join}-slug pattern: b02-join_trip_by_taxiZone.sql, b03-range_tripPoint_by_tripDistance.sql, b04-join_trip_by_taxiZone.sql, b05-lookup_trip_by_tripTime.sql
+We kept the higher of the two scores for this area, so it loses fewer points than the issues listed.
 
-### Repo hygiene
+### Repo hygiene (-1)
 
-Load.py has no row-cap environment variable
+- `load.py` did not load an empty database without our edits. Your README recipe omits `--reset`. The loader looks for `licence_lookup.csv`, and the committed file is `license_lookup.csv`. It also stops on a duplicate license row and a blank one.
+
+We kept the higher of the two scores for this area, so it loses fewer points than the issues listed.
+
+## Issues we noted without taking points
+
+These came up in review. We kept the higher of the two scores for each area, so they did not cost points. Fix them before the final project.
+
+### Row cap
+
+- The report and README give a row cap of 5000, but `load.py` never reads `ROW_CAP` and loads millions of rows. State the cap the loader applies. The project page asks for a row cap that `load.py` reads from an environment variable such as `MAX_ROWS`, with a default that loads in about 10 minutes. Add one, list it in `.env.example` and state it in `tuning.md`.
+
+### Tuning interventions
+
+- `idx_trip_point_pickup_zone_trip`, `idx_price_total_amount_desc` and `idx_zone_borough` appear in no `after` plan. `idx_price_total_amount_desc` is also a copy of `idx_price_total_amount_desc_trip`. Remove all 3 and describe them as failed trials.
+
+### Narrative
+
+- Every "How did the plan change?" answer says no new plan was provided. The plans are in `bench/after/`. For example, `b03` changed from a Parallel Seq Scan on `trip_point` to a Parallel Index Only Scan.
+- Section 3 says `b05` spills a sort of millions of rows to disk. `bench/before/b05` shows an in-memory quicksort over about 89,000 rows.
+- Section 7 says both pickup indexes are needed. No plan uses the zone index.
+- Section 6 does not say what you would do with 10 times the data.
 
 ## Tips that did not cost points
 
-- Record at least one failed experiment in tuning.md (an index the planner ignored, or a change that made a query slower). Honesty is part of the peer-review subset.
-
-## Next steps, ordered by value
-
-1. Rename each query to `bNN-lookup|range|agg|join-slug.sql` in lowercase hyphens and rerun benchmark.py so the plan files match.
-2. Read a MAX_ROWS (or equivalent) cap from the environment, set a default that loads in about 10 minutes, and state the cap, table sizes, and load time in README.md and in the Test Environment section of tuning.md.
+- `data/source.md` gives the download link for the yellow file only. List all 4 files, or have `load.py` download them.
+- Rebuild your tables from the committed files. Section 7 says they come from an earlier run, and `b02` is slower after tuning in `summary.csv`. The table sizes in Section 1 also come from a run after the indexes existed.
+- Read the row cap from an environment variable in place of the `HV_ROW_STEP` constant.
+- `.env.example` has a `POSTGRES_PASSWORD` line that no script reads. Delete it.
