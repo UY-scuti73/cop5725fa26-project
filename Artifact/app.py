@@ -17,7 +17,8 @@ The SQL it runs is in Artifact/sql/*.sql.
 
 Options:
     --source {test,db}   where trips come from (default: from USE_TEST_DATA)
-    --port 8050          port for the local web server
+    --port 8050          port for the local web server (default: $PORT if set)
+    --host 127.0.0.1     address to listen on (default: 0.0.0.0 if $PORT is set)
     --rebuild-test-db    regenerate the test database before starting
     --test-trips 60000   number of trips when (re)building the test database
     --no-browser         do not open a browser tab automatically
@@ -64,6 +65,14 @@ BACKEND = None
 USE_TEST_DATA = True
 
 DEFAULT_SOURCE = 'test' if USE_TEST_DATA else 'db'
+
+# Hosting services (Render, Railway, Heroku, ...) say which port to use in the
+# PORT environment variable and need the app to listen on every address
+# (0.0.0.0), not only this computer (127.0.0.1). When PORT is set the app does
+# that by itself and does not try to open a browser.
+ON_SERVER = bool(os.environ.get('PORT'))
+DEFAULT_HOST = os.environ.get('HOST') or ('0.0.0.0' if ON_SERVER else '127.0.0.1')
+DEFAULT_PORT = int(os.environ.get('PORT') or 8050)
 
 
 # ---- Data routes (Flask) ----------------------------------------------------
@@ -318,8 +327,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--source', choices=('test', 'db'), default=DEFAULT_SOURCE,
                         help=f'test = local DuckDB test data; db = DATABASE_URL from .env (default: {DEFAULT_SOURCE})')
-    parser.add_argument('--port', type=int, default=8050)
-    parser.add_argument('--host', default='127.0.0.1')
+    parser.add_argument('--port', type=int, default=DEFAULT_PORT,
+                        help='web server port (default: $PORT if set, else 8050)')
+    parser.add_argument('--host', default=DEFAULT_HOST,
+                        help='address to listen on (default: 0.0.0.0 when $PORT is set, else 127.0.0.1)')
     parser.add_argument('--rebuild-test-db', action='store_true', help='regenerate the test database first')
     parser.add_argument('--test-trips', type=int, default=60000, help='trips to generate for the test database')
     parser.add_argument('--no-browser', action='store_true')
@@ -349,8 +360,8 @@ def main():
     logging.getLogger('werkzeug').setLevel(logging.ERROR)  # only /api/ requests are logged, below
     http = make_server(args.host, args.port, server, threaded=True)
     url = f'http://{args.host}:{args.port}/'
-    print(f'Serving {BACKEND.label} at {url}  (Ctrl+C to stop)', flush=True)
-    if not args.no_browser:
+    print(f'Serving {BACKEND.label} at {url}  (listening on {args.host}:{args.port}; Ctrl+C to stop)', flush=True)
+    if not args.no_browser and not ON_SERVER:
         threading.Timer(0.8, webbrowser.open, args=(url,)).start()
     try:
         http.serve_forever()
