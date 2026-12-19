@@ -1,190 +1,152 @@
-# Project 0
+# NYC Taxi Trip Database and Map
 
-## Information
+A PostgreSQL database of NYC TLC trip records (yellow taxis, green taxis,
+for-hire vehicles and high-volume for-hire vehicles such as Uber and Lyft),
+the SQL written for COP5725 Projects 1-3, and an interactive map of the trips.
 
-Name - Jacob Busekrus
+The map runs out of the box on a small local test database. This README
+explains how to load the real TLC data into **your own** PostgreSQL database
+and point everything at it.
 
-Program - CISE, Computer Science, MS, No-Thesis
+## Repository layout
 
-## Data
-NYC Taxi Routes, Yellow, April 2024
+```
+.env                    DATABASE_URL= (fill in; never committed)
+pyproject.toml          Python dependencies (installed with uv)
+uv.lock                 exact package versions for uv sync
+Artifact/               the map app: app.py, sql/, static/ (see Projects/FinalProject/README.md)
+data/
+  load.py               loads trip files from their URLs into PostgreSQL
+  schema.sql            the tables load.py creates
+  taxi_data/
+    sources.txt         the list of trip-file URLs load.py reads
+    source/             lookup tables and the taxi zone shapefile
+  sample_data/          small local data
+    *_sample.csv        10,000 trips of each service, in the TLC file format
+    schema.sql          the schema the local test database is built from
+    taxi_test.duckdb    local test database (built on first run, not committed)
+Projects/               the course write-ups, one folder per project
+  README.md, COLLABORATORS.md, run_all.sh, .env.example
+  Project1/  Project2/  Project3/  FinalProject/
+```
 
-I chose April 
-because that is the month my birthday is in, and I feel that 
-yellow taxis will have more data because they feel more common.
+## Quick start: the map on test data
 
-## Install Commands
-
-I made a new conda environment because psycopgm was not
-installing properly. I also installed duckdb, but had to use a force 
-keyword because it was not working properly without it.
+Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). From the repo root:
 
 ```bash
-conda create --name DatabaseSystems python=3.11
-conda activate DatabaseSystems
-pip install psycopg
-pip install duckdb --force
+uv sync
+uv run Artifact/app.py
 ```
 
->AI: Gemini 3.1 was used to help me understand how to create
-> and switch conda environments.
+The first run builds `data/sample_data/taxi_test.duckdb` (60,000 synthetic
+April 2024 trips, the same every time) and opens the map at
+http://127.0.0.1:8050/. Add `--warning` to show visitors a pop-up saying the
+site uses test data.
 
-## Parquet Format
-The parquet format is unique because it is column based
-instead of row based like CSV. This allows querying to take only the column(s)
-needed and can speed up fetching times orders of magnitude faster than row based
-queries. For example, if you needed to take an average of a column of data, it would
-be inefficient to fetch every row, and only use the specified column of that row.
+## Using your own database
 
-## Semester Plans
-I would like to use something in machine
-learning or graph theory to make predictions from taxi routes.
+### 1. Get a PostgreSQL database
 
-# Project 1
+Any PostgreSQL 14+ server works: a local install, a hosted one (Neon,
+Supabase, RDS, ...) or Docker:
 
-## Design Scenario
-
-Creating a database that holds the taxi zones, trips, and payments.
-
-There are four main categories of relations in my schema. The zones relations hold information
-about the different taxi zones in NYC. This was obtained by a separate csv file also on the NYC
-taxi website. The next type is the codes. There are four types of codes for payments, vendors, and
-flags. These are each stored in their own relation containing the code and a description of what
-each code means. Then there is the payment relations expressing the cost of the trip, and how
-the trip was paid for. These are both weak relations dependent on the trip. And finally there is
-the trip relation that explains information about the trip and references other relations. The trip
-is the central relation to the database.
-
-## Fetch & Run Data
-
-All data can be obtained by running the load.py script. It created the schema from schema.sql
-gets the data from `taxi_yellow-04.parquet` and `taxi_zone_lookup.csv` and compiles it into
-sql INSERT statements.
-
-Doing one INSERT statement for each entry takes way too long, but putting all entries in one
-INSERT statement uses too much ram and crashes. So I got around it by splitting it up in
-INSERT statements each containing 10,000 entries. So it still cuts the time per INSERT command
-lag by 10,000 but also removes the space per query by roughly 300.
-
-## How To Run A Query
-
-The load.py file runs and stores all 8 queries. This is the main and tested version. But to run an individual file you can just
-run: 
-
-```psql "$DATABASE_URL" --csv -f queries/q0#.sql | head -n 101 > queries/results/q0#.csv```
-
-## Subset
-I used the entirety of the yellow taxi dataset for April. And the entirety of the Taxi Zone
-Lookup csv file.
-
-## Caveats
-There were some data points that resulted in nan instead of an actual response. I just replaced
-it with either a 0 or N or 99 depending on what table.
-
-# Project 2
-
-## Queries Coverage
-
-The queries I designed answer a multitude of different analytical questions. 
-Many of which using aggregate functions and joins between the trip and various other 
-entities.
-
-## How to run analytics
-
-```
-uv run --env-file .env analytics/run_queries.py
-```
-
-## Analytics Pointer
-
-Full information about queries at `analytics/README.md`
-
-## Disclaimer
-
-Some of the recommendations made in `project1grade-UYScuti_73.md` are intended to be implemented
-in between P2 and P3 when I have more time. The critical fixes like adding green taxi data
-and imports have been implemented.
-
-# Project 3
-
-## Tuning Markdown File
-Tuning File: `tuning.md`
-
-## Notable Improvements
-There were some runs which improved dramatically. `b07` and `b08` were especially optimistic.
-These improved on an order of magnitude of $10^3$ and $10^5$. These were caused because
-the index was able to properly tackle the bottleneck, unlike the other queries which only
-slightly helped the overall runtime, but did not open the bottleneck. But of those, `b05`
-performed the best with a $1.78$ times speedup.
-
-## Default Row Cap
-Rows were capped at 5000 but the queries mostly generated
-selections that got nowhere near 5000. My computer was fine.
-
-## Reproduction Recipe
-Everything is ran through `run_benchmarks.sh`. To do it, open
-a Git Bash Terminal and run the following command:
-
-```
-bash run_benchmarks.sh
-```
-
-If loading from an empty database run these commands together:
-
-```
-uv run --env-file .env load.py
-bash run_benchmarks.sh
-```
-
-But note you must download the 2024-04 data from the NYC taxi database
-and put it in `data/source`
-
-This is the contents of `run_benchmarks.sh`:
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-# Run from the project root (where .env and bench/ are located).
-uv run --env-file .env bench/changes.py after
-uv run --env-file .env bench/benchmark.py before
-uv run --env-file .env bench/changes.py before
-uv run --env-file .env bench/benchmark.py after
-uv run --env-file .env bench/changes.py after
+docker run --name taxi-db -e POSTGRES_PASSWORD=taxi -e POSTGRES_DB=taxi -p 5432:5432 -d postgres:16
 ```
 
-## Requirements
+### 2. Put its address in `.env`
 
-Aggregations: `[b01, b04, b06, b08]`
-
-Joins Across Tables: `[b02, b04]`
-
-Ranges: `[b03, b04, b05]`
-
-Point Lookups: `[b02, b05, b07]`
-
-# Final Project
-
-## Title
-
-NYC Interactive Taxi Map
-
-## Project Summary
-
-The final artifact is an interactive taxi map using the
-NYC taxi information database constructed throughout the semester.
-It uses modified queries from P1 - P3 in conjunction with a python leaflet map, 
-dash settings options, and 4 unique views that displays a variety of different information.
-Claude code was used as a tool to implement the map and modify my queries to be versitile
-and develop a project that realized my vision for the dataset.
-
-## Start command
+The repo root has a `.env` file with one line. Fill it in:
 
 ```
-./run_all.sh
+DATABASE_URL=postgresql://postgres:taxi@localhost:5432/taxi
 ```
 
-## Sample Data
+The format is `postgresql://USER:PASSWORD@HOST:PORT/DBNAME`
+(`Projects/.env.example` has more examples). `.env` is in `.gitignore`, so
+your password stays out of git. Every script reads it through
+`uv run --env-file .env ...`.
 
-Sample data takes every nth trip from each transportation file to get to the 10,000 threshold. So it should
-still have significant informational integrity. It does not just take values from one day, but throughout the whole
-month of April 2024.
+### 3. Check the connection with the sample files
+
+```bash
+uv run --env-file .env data/load.py --reset --sample
+```
+
+This creates the tables from `data/schema.sql` and loads the four
+small CSV files in `data/sample_data/` (40,000 trips) in a few seconds.
+
+**`--reset` drops and recreates the project's tables** (`Trip`, `Price`,
+`Taxi_Zone`, ...) every time. Use a database, or at least a schema, that
+holds nothing else with those names.
+
+### 4. Load the real data
+
+```bash
+uv run --env-file .env data/load.py --reset
+```
+
+This loads every file listed in `data/taxi_data/sources.txt`: by default the
+April 2024 yellow, green, FHV and high-volume FHV files. The files are read
+straight from the TLC's URLs, so nothing has to be downloaded by hand.
+DuckDB streams each parquet file in batches; if that can't start, the file
+is downloaded to a temporary folder instead (3 tries) and deleted afterwards.
+Everything is loaded in one transaction, so a failed load leaves the
+database as it was.
+
+Useful options:
+
+| Option | What it does |
+|---|---|
+| `--row-cap 50000` | At most this many trips per file. Good for a first try. Can also be set as `ROW_CAP=50000` in `.env`. |
+| `--month 2024-05` | Load the four TLC files for that month instead of `sources.txt`. Repeat it for several months. |
+| `--services yellow,green` | Only these services (`yellow`, `green`, `fhv`, `fhvhv`). |
+| `--url URL_OR_PATH` | Load one file (a URL or a local `.parquet` / `.csv`). Repeatable. |
+| `--sources my_list.txt` | Use another list of files. |
+| `--hv-step 1` | Keep every high-volume trip. The default keeps every 10th, because that file alone has about 20 million trips a month. |
+| `--fetch download` | Download each file to a temporary folder instead of streaming it. |
+
+To load your own selection of files permanently, edit `sources.txt`: one URL
+or path per line. The service is read from the TLC file name
+(`yellow_tripdata_2024-04.parquet`); for other names put the service first,
+e.g. `yellow https://example.com/my_trips.parquet`. Every month's URLs are on
+the [TLC trip record page](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
+
+A full month is several million trips and takes a while; start with
+`--row-cap` to check everything works.
+
+### 5. Point the map at it
+
+```bash
+uv run --env-file .env Artifact/app.py --source db
+```
+
+The app only reads (every query runs in a read-only transaction). To check
+every data route against your database without opening a browser:
+
+```bash
+uv run --env-file .env Artifact/smoke_test.py --source db
+```
+
+### 6. Run the course queries (optional)
+
+```bash
+bash Projects/run_all.sh --skip-load
+```
+
+This runs the Project 1 queries, the Project 2 analytics, the Project 3
+benchmarks and then the map, all against `DATABASE_URL`. Note that the
+Project 1 queries and Project 3 benchmarks overwrite their saved results in
+`Projects/Project1/queries/results/` and `Projects/Project3/bench/`.
+
+## Using a different database for the website
+
+The map has two backends that run the same SQL files in `Artifact/sql/`:
+
+- `--source test` (default): DuckDB, `data/sample_data/taxi_test.duckdb`.
+  Rebuild it with `uv run Artifact/make_test_db.py --trips 60000 --seed 42`.
+- `--source db`: PostgreSQL at `DATABASE_URL`.
+
+Both return the same JSON from the app's `/api/...` routes, so a front end
+can switch between them without changes.

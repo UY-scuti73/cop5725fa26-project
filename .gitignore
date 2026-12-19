@@ -1,4 +1,6 @@
 /.idea
 .env
 .venv/
-data/raw
+__pycache__/
+
+data/sample_data/taxi_test.duckdb
