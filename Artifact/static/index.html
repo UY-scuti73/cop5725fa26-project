@@ -1,0 +1,341 @@
+<!doctype html>
+<!-- Page template for Dash (app.py). Dash fills in its markers: metas, css, app_entry (the trip filters), config, scripts, renderer. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NYC Trip Map</title>
+  {%metas%}
+  {%css%}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="panel settings" id="settings">
+    <header class="brand">
+      <h1>NYC Trip Map</h1>
+      <span class="source-badge" id="sourceBadge">loading…</span>
+    </header>
+
+    <section>
+      <h2>Map type</h2>
+      <select id="mode" aria-label="Map type">
+        <option value="areas">Area stats</option>
+        <option value="flows">Trip flows</option>
+        <option value="top">Top / bottom trips</option>
+        <option value="rank">Zone percentiles</option>
+      </select>
+      <p class="hint" id="modeHint"></p>
+      <div class="check-row">
+        <label class="check"><input type="checkbox" id="basemap" checked>Show base map</label>
+        <label class="check" title="Dim everything outside the TLC taxi zones"><input type="checkbox" id="highlight" checked>Highlight NYC zones</label>
+      </div>
+    </section>
+
+    <!-- ===== Area stats settings ===== -->
+    <div class="mode-areas">
+      <section>
+        <h2>Show</h2>
+        <label class="field-label" for="metric">Value to map</label>
+        <select id="metric"></select>
+        <p class="hint" id="metricHint"></p>
+      </section>
+
+      <section>
+        <h2>Areas</h2>
+        <div class="segmented" role="radiogroup" aria-label="Area level">
+          <input type="radio" name="level" id="levelZone" value="zone" checked><label for="levelZone">Zones</label>
+          <input type="radio" name="level" id="levelBorough" value="borough"><label for="levelBorough">Boroughs</label>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Group trips by">
+          <input type="radio" name="point" id="pointPickup" value="pickup" checked><label for="pointPickup">Starting in</label>
+          <input type="radio" name="point" id="pointDropoff" value="dropoff"><label for="pointDropoff">Ending in</label>
+        </div>
+        <label class="field-label" for="minTrips">Hide areas with fewer than <output id="minTripsOut">10</output> trips</label>
+        <input type="range" id="minTrips" min="1" max="200" value="10">
+      </section>
+
+      <section>
+        <h2>Colors</h2>
+        <div class="row2">
+          <label>Palette<select id="palette" class="palette-select"></select></label>
+          <label>Scale<select id="scale">
+            <option value="linear">Linear</option>
+            <option value="quantile">Quantile (ranked)</option>
+          </select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="clip" checked>Ignore outliers (5th–95th pct.)</label>
+        <label class="check"><input type="checkbox" id="reverse">Reverse colors</label>
+        <label class="check"><input type="checkbox" id="ewr">Include Newark Airport in color range</label>
+        <label class="field-label" for="opacity">Fill opacity</label>
+        <input type="range" id="opacity" min="20" max="100" value="75">
+      </section>
+    </div>
+
+    <!-- ===== Trip flow settings ===== -->
+    <div class="mode-flows">
+      <section>
+        <h2>Flows</h2>
+        <div class="segmented" role="radiogroup" aria-label="Flow level">
+          <input type="radio" name="flowLevel" id="flowZone" value="zone"><label for="flowZone">Zone to zone</label>
+          <input type="radio" name="flowLevel" id="flowBorough" value="borough" checked><label for="flowBorough">Borough to borough</label>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Direction">
+          <input type="radio" name="flowDir" id="dirSplit" value="split" checked><label for="dirSplit">Each direction</label>
+          <input type="radio" name="flowDir" id="dirBoth" value="both"><label for="dirBoth">Combined A↔B</label>
+        </div>
+        <label class="field-label" for="topN">Show the busiest <output id="topNOut">150</output> flows</label>
+        <input type="range" id="topN" min="5" max="1000" step="5" value="150">
+        <label class="field-label" for="flowMin">…with at least <output id="flowMinOut">1</output> trips</label>
+        <input type="range" id="flowMin" min="1" max="200" value="1">
+        <label class="check"><input type="checkbox" id="loops" checked>Show trips within the same area as circles</label>
+        <label class="check"><input type="checkbox" id="arrows" checked>Direction arrows</label>
+        <label class="check"><input type="checkbox" id="outlines" checked>Area outlines</label>
+        <label class="check" title="Route each line along the zone → borough → city hierarchy so similar flows merge into bundles"><input type="checkbox" id="bundle">Hierarchical edge bundling</label>
+        <div id="bundleWrap" hidden>
+          <label class="field-label" for="bundleStrength">Bundling strength: <output id="bundleOut">85</output>%</label>
+          <input type="range" id="bundleStrength" min="0" max="100" value="85">
+          <p class="hint">Lines run zone → borough centre → city centre → borough centre → zone, smoothed into a curve. Works best at zone level; with boroughs every line meets in the middle.</p>
+        </div>
+        <div class="focus-box" id="focusBox" hidden>
+          <div><span class="k">Focused on</span> <b id="focusName"></b></div>
+          <div class="segmented three" role="radiogroup" aria-label="Focus direction">
+            <input type="radio" name="focusDir" id="focusOut" value="out"><label for="focusOut">Leaving</label>
+            <input type="radio" name="focusDir" id="focusIn" value="in"><label for="focusIn">Arriving</label>
+            <input type="radio" name="focusDir" id="focusAll" value="all" checked><label for="focusAll">Both</label>
+          </div>
+          <button type="button" id="focusClear">Show all flows</button>
+        </div>
+        <p class="hint" id="focusHint">Click an area on the map to only show flows to and from it.</p>
+      </section>
+
+      <section>
+        <h2>Line style</h2>
+        <label class="field-label">More trips shown by</label>
+        <div class="segmented three" role="radiogroup" aria-label="Encode trips by">
+          <input type="radio" name="encode" id="encWidth" value="width" checked><label for="encWidth">Thickness</label>
+          <input type="radio" name="encode" id="encColor" value="color"><label for="encColor">Color</label>
+          <input type="radio" name="encode" id="encBoth" value="both"><label for="encBoth">Both</label>
+        </div>
+        <div class="row2">
+          <label id="lineColorWrap">Line color<input type="color" id="lineColor" value="#d9480f"></label>
+          <label id="flowPaletteWrap">Gradient<select id="flowPalette" class="palette-select"></select></label>
+          <label>Scale<select id="flowScale">
+            <option value="sqrt">Square root</option>
+            <option value="linear">Linear</option>
+            <option value="log">Logarithmic</option>
+          </select></label>
+        </div>
+        <label class="check" id="flowReverseWrap"><input type="checkbox" id="flowReverse">Reverse gradient</label>
+        <label class="field-label" for="maxWidth"><span id="widthLabel">Thickest line</span>: <output id="maxWidthOut">14</output> px</label>
+        <input type="range" id="maxWidth" min="1" max="30" value="14">
+        <label class="field-label" for="flowOpacity">Line opacity</label>
+        <input type="range" id="flowOpacity" min="10" max="100" value="70">
+      </section>
+
+      <section>
+        <h2>Summary</h2>
+        <div id="flowSummary" class="flow-summary"></div>
+      </section>
+    </div>
+
+    <!-- ===== Top / bottom trips settings ===== -->
+    <div class="mode-top">
+      <section>
+        <h2>Rank trips by</h2>
+        <select id="topMetric" aria-label="Value to rank trips by"></select>
+        <p class="hint" id="topMetricHint"></p>
+        <div class="segmented" role="radiogroup" aria-label="Highest or lowest">
+          <input type="radio" name="topOrder" id="orderTop" value="top" checked><label for="orderTop">Highest</label>
+          <input type="radio" name="topOrder" id="orderBottom" value="bottom"><label for="orderBottom">Lowest</label>
+        </div>
+        <label class="field-label" for="topCount">Number of trips (N)</label>
+        <div class="num-range">
+          <input type="range" id="topCountRange" min="1" max="500" value="25" aria-label="Number of trips">
+          <input type="number" id="topCount" min="1" max="5000" value="25">
+        </div>
+      </section>
+
+      <section>
+        <h2>Dots</h2>
+        <div class="segmented" role="radiogroup" aria-label="Dot level">
+          <input type="radio" name="topLevel" id="topZone" value="zone" checked><label for="topZone">Zones</label>
+          <input type="radio" name="topLevel" id="topBorough" value="borough"><label for="topBorough">Boroughs</label>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Place dots at">
+          <input type="radio" name="topPoint" id="topPickup" value="pickup" checked><label for="topPickup">Pickup</label>
+          <input type="radio" name="topPoint" id="topDropoff" value="dropoff"><label for="topDropoff">Dropoff</label>
+        </div>
+        <label class="field-label">More trips in one area shown by</label>
+        <div class="segmented three" role="radiogroup" aria-label="Encode trip count by">
+          <input type="radio" name="topEncode" id="topEncSize" value="size" checked><label for="topEncSize">Size</label>
+          <input type="radio" name="topEncode" id="topEncColor" value="color"><label for="topEncColor">Color</label>
+          <input type="radio" name="topEncode" id="topEncBoth" value="both"><label for="topEncBoth">Both</label>
+        </div>
+        <div class="row2">
+          <label id="dotColorWrap">Dot color<input type="color" id="dotColor" value="#c2255c"></label>
+          <label id="topPaletteWrap">Gradient<select id="topPalette" class="palette-select"></select></label>
+        </div>
+        <label class="check" id="topReverseWrap"><input type="checkbox" id="topReverse">Reverse gradient</label>
+        <label class="field-label" for="dotSize"><span id="dotSizeLabel">Largest dot</span>: <output id="dotSizeOut">18</output> px</label>
+        <input type="range" id="dotSize" min="4" max="40" value="18">
+        <label class="field-label" for="dotOpacity">Dot opacity</label>
+        <input type="range" id="dotOpacity" min="10" max="100" value="80">
+        <label class="check"><input type="checkbox" id="topOutlines" checked>Area outlines</label>
+      </section>
+
+      <section>
+        <button type="button" class="collapse-head" id="topListToggle" aria-expanded="true" aria-controls="topSummary">
+          <span class="chev" aria-hidden="true">▾</span><span id="topListTitle">Trips</span>
+        </button>
+        <div id="topSummary" class="flow-summary"></div>
+      </section>
+    </div>
+
+    <!-- ===== Zone percentile settings (window functions, see sql/zone_percentiles.sql) ===== -->
+    <div class="mode-rank">
+      <section>
+        <h2>Rank zones by</h2>
+        <select id="rankMetric" aria-label="Value to rank zones by">
+          <option value="total">Average total cost</option>
+          <option value="fare">Average base fare</option>
+          <option value="tip">Average tip</option>
+          <option value="miles">Average distance</option>
+          <option value="minutes">Average duration</option>
+        </select>
+        <p class="hint" id="rankMetricHint"></p>
+        <label class="field-label">Compare each zone with</label>
+        <div class="segmented" role="radiogroup" aria-label="Compare each zone with">
+          <input type="radio" name="rankWithin" id="rankCity" value="city" checked><label for="rankCity">All NYC zones</label>
+          <input type="radio" name="rankWithin" id="rankBorough" value="borough"><label for="rankBorough">Its own borough</label>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Group trips by">
+          <input type="radio" name="rankPoint" id="rankPickup" value="pickup" checked><label for="rankPickup">Starting in</label>
+          <input type="radio" name="rankPoint" id="rankDropoff" value="dropoff"><label for="rankDropoff">Ending in</label>
+        </div>
+        <label class="field-label" for="rankMin">Leave out zones with fewer than <output id="rankMinOut">10</output> trips</label>
+        <input type="range" id="rankMin" min="1" max="200" value="10">
+      </section>
+
+      <section>
+        <h2>Colors</h2>
+        <div class="segmented" role="radiogroup" aria-label="Color zones by">
+          <input type="radio" name="rankColor" id="rankColorPct" value="pct" checked><label for="rankColorPct">Percentile</label>
+          <input type="radio" name="rankColor" id="rankColorQuart" value="quartile"><label for="rankColorQuart">Quartile</label>
+        </div>
+        <label class="field-label" for="rankPalette">Palette</label>
+        <select id="rankPalette" class="palette-select"></select>
+        <label class="check"><input type="checkbox" id="rankReverse">Reverse colors</label>
+        <label class="field-label" for="rankOpacity">Fill opacity</label>
+        <input type="range" id="rankOpacity" min="20" max="100" value="75">
+      </section>
+    </div>
+
+    <!-- ===== Shared filters: rendered by Dash (filter_panel() in app.py) ===== -->
+    {%app_entry%}
+
+    <footer class="settings-foot">
+      <button type="button" id="exportPng" class="export-btn"
+              title="Download the map (all boroughs plus the legend) as a fixed-size PNG">Export map as PNG</button>
+      <div id="queryInfo"></div>
+    </footer>
+  </aside>
+
+  <main class="map-wrap" id="mapWrap">
+    <div id="map" aria-label="Map of NYC taxi zones"></div>
+    <div class="legend" id="legend"></div>
+    <div class="busy" id="busy" aria-live="polite"><div class="busy-ring"></div><div class="busy-text">Running query…</div></div>
+    <div class="error" id="error" hidden></div>
+  </main>
+
+  <aside class="panel stats" id="stats">
+    <div id="statsHead"></div>
+    <div class="cards" id="cards"></div>
+    <section id="detail" hidden></section>
+    <section>
+      <h2>By service</h2>
+      <table class="tbl" id="serviceTable"></table>
+    </section>
+    <section>
+      <h2 id="hourTitle">Trips by pickup hour</h2>
+      <div id="hourChart" class="hour-chart"></div>
+    </section>
+    <section class="rank-wrap">
+      <div><h2>Highest</h2><ol class="rank" id="topList"></ol></div>
+      <div><h2>Lowest</h2><ol class="rank" id="bottomList"></ol></div>
+    </section>
+    <p class="hint" id="unmapped"></p>
+  </aside>
+
+  <!-- ===== Zone percentiles: chart and ranking (right side) ===== -->
+  <aside class="panel rank-panel mode-rank" id="rankPanel">
+    <div id="rankHead"></div>
+    <div class="cards" id="rankCards"></div>
+    <section id="rankDetail" hidden></section>
+    <section>
+      <h2 id="cdfTitle">Cumulative distribution</h2>
+      <div id="cdfChart" class="cdf-chart"></div>
+      <p class="hint" id="cdfHint"></p>
+    </section>
+    <section>
+      <h2>Ranking</h2>
+      <div class="top-scroll" id="rankTable"></div>
+    </section>
+    <section>
+      <h2>Window functions</h2>
+      <pre class="sql-note" id="rankSql"></pre>
+      <p class="hint">From <code>sql/zone_percentiles.sql</code>, based on Project 2's <code>analytics/a04-cumulative-distribution.sql</code>.</p>
+    </section>
+  </aside>
+
+  <!-- ===== Trip flows: animation panel (right side) ===== -->
+  <aside class="panel anim mode-flows" id="animPanel">
+    <section>
+      <h2>Trip animation</h2>
+      <p class="hint">Each dot is one trip (or a group of trips) travelling along its flow line. The dots follow the plain curved lines, even when edge bundling is on, and skip trips that stay within one area.</p>
+      <div class="anim-buttons">
+        <button type="button" id="animPlay" class="primary-btn">▶ Play</button>
+        <button type="button" id="animRestart">↺ Restart</button>
+      </div>
+      <input type="range" id="animScrub" min="0" max="1000" value="0" aria-label="Animation position">
+      <div class="anim-clock" id="animClock">0.0 / 10 s</div>
+      <div class="anim-stats" id="animStats"></div>
+    </section>
+    <section>
+      <h2>Timing</h2>
+      <label class="field-label" for="animDuration">Animation length: <output id="animDurationOut">10</output> s</label>
+      <input type="range" id="animDuration" min="3" max="60" value="10">
+      <label class="field-label" for="animTravel"><span id="animTravelLabel">Each trip takes</span>: <output id="animTravelOut">3</output> s</label>
+      <input type="range" id="animTravel" min="0.5" max="10" step="0.5" value="3">
+      <label class="check"><input type="checkbox" id="animReal" checked>Slower dots for flows with longer real trips</label>
+      <label class="check"><input type="checkbox" id="animLoop" checked>Loop</label>
+    </section>
+    <section>
+      <h2>Dots</h2>
+      <label class="field-label" for="animPerDot">Trips per dot</label>
+      <select id="animPerDot">
+        <option value="auto">Auto (at most 5,000 dots)</option>
+        <option value="1">1</option><option value="2">2</option><option value="5">5</option>
+        <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+      <label class="field-label" for="animDotSize">Dot size: <output id="animDotSizeOut">3</output> px</label>
+      <input type="range" id="animDotSize" min="1" max="8" step="0.5" value="3">
+      <label class="check"><input type="checkbox" id="animTrails" checked>Motion trails</label>
+      <label class="check"><input type="checkbox" id="animFade" checked>Fade flow lines while playing</label>
+    </section>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-server@3.0.1/dist/topojson-server.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="/app.js"></script>
+<!-- test-data-warning: app.py --warning puts the pop-up here -->
+{%config%}
+{%scripts%}
+{%renderer%}
+</body>
+</html>

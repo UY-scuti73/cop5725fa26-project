@@ -1,0 +1,22 @@
+Limit  (cost=0.86..1.68 rows=1 width=13) (actual time=0.017..0.017 rows=1.00 loops=1)
+  Output: t.trip_id, p.total_amount
+  Buffers: shared hit=8
+  ->  Nested Loop  (cost=0.86..2871692.86 rows=3518274 width=13) (actual time=0.016..0.017 rows=1.00 loops=1)
+        Output: t.trip_id, p.total_amount
+        Inner Unique: true
+        Buffers: shared hit=8
+        ->  Index Only Scan using idx_price_total_amount_desc_trip on public.price p  (cost=0.43..192851.41 rows=5544510 width=13) (actual time=0.009..0.010 rows=1.00 loops=1)
+              Output: p.total_amount, p.trip_id
+              Heap Fetches: 0
+              Index Searches: 1
+              Buffers: shared hit=4
+        ->  Index Scan using taxi_trip_pkey on public.taxi_trip t  (cost=0.43..0.48 rows=1 width=8) (actual time=0.006..0.006 rows=1.00 loops=1)
+              Output: t.trip_id, t.trip_type, t.passenger_cnt, t.duration, t.distance, t.flag, t.vendor_id, t.service
+              Index Cond: (t.trip_id = p.trip_id)
+              Filter: (t.service = 'yellow'::text)
+              Index Searches: 1
+              Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.195 ms
+Execution Time: 0.033 ms

@@ -1,0 +1,97 @@
+Subquery Scan on ranked_records  (cost=285900.06..307612.53 rows=729 width=12) (actual time=1146.611..1172.118 rows=6.00 loops=1)
+  Output: ranked_records.rate_code_id, ranked_records.trip_time
+  Filter: (ranked_records.rnk = 1)
+  Buffers: shared hit=363161 read=118655
+  ->  WindowAgg  (cost=285900.06..305790.60 rows=145755 width=28) (actual time=1146.604..1172.109 rows=6.00 loops=1)
+        Output: p.rate_code_id, tp.trip_time, row_number() OVER w1, t.trip_id
+        Window: w1 AS (PARTITION BY p.rate_code_id ORDER BY tp.trip_time, t.trip_id ROWS UNBOUNDED PRECEDING)
+        Run Condition: (row_number() OVER w1 <= 1)
+        Storage: Memory  Maximum Storage: 17kB
+        Buffers: shared hit=363161 read=118655
+        ->  Gather Merge  (cost=285899.92..302875.50 rows=145755 width=20) (actual time=1146.566..1167.351 rows=86918.00 loops=1)
+              Output: p.rate_code_id, tp.trip_time, t.trip_id
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=363161 read=118655
+              ->  Sort  (cost=284899.90..285051.73 rows=60731 width=20) (actual time=1113.386..1114.992 rows=28972.67 loops=3)
+                    Output: p.rate_code_id, tp.trip_time, t.trip_id
+                    Sort Key: p.rate_code_id, tp.trip_time, t.trip_id
+                    Sort Method: quicksort  Memory: 1837kB
+                    Buffers: shared hit=363161 read=118655
+                    Worker 0:  actual time=1095.711..1097.642 rows=35330.00 loops=1
+                      Sort Method: quicksort  Memory: 2917kB
+                      JIT:
+                        Functions: 24
+                        Options: Inlining false, Optimization false, Expressions true, Deforming true
+                        Timing: Generation 2.916 ms (Deform 1.060 ms), Inlining 0.000 ms, Optimization 1.144 ms, Emission 31.054 ms, Total 35.114 ms
+                      Buffers: shared hit=150286 read=42559
+                    Worker 1:  actual time=1098.382..1099.810 rows=24235.00 loops=1
+                      Sort Method: quicksort  Memory: 1715kB
+                      JIT:
+                        Functions: 24
+                        Options: Inlining false, Optimization false, Expressions true, Deforming true
+                        Timing: Generation 2.981 ms (Deform 0.849 ms), Inlining 0.000 ms, Optimization 1.292 ms, Emission 31.030 ms, Total 35.302 ms
+                      Buffers: shared hit=100452 read=32139
+                    ->  Nested Loop  (cost=207647.11..280074.78 rows=60731 width=20) (actual time=773.588..1096.097 rows=28972.67 loops=3)
+                          Output: p.rate_code_id, tp.trip_time, t.trip_id
+                          Inner Unique: true
+                          Join Filter: (tp.trip_id = t.trip_id)
+                          Buffers: shared hit=363115 read=118655
+                          Worker 0:  actual time=755.722..1077.649 rows=35330.00 loops=1
+                            Buffers: shared hit=150263 read=42559
+                          Worker 1:  actual time=767.777..1086.359 rows=24235.00 loops=1
+                            Buffers: shared hit=100429 read=32139
+                          ->  Parallel Hash Join  (cost=207646.68..247951.61 rows=61709 width=28) (actual time=763.233..998.752 rows=29581.00 loops=3)
+                                Output: tp.trip_time, tp.trip_id, p.rate_code_id, p.trip_id
+                                Inner Unique: true
+                                Hash Cond: (p.trip_id = tp.trip_id)
+                                Buffers: shared hit=8141 read=118655
+                                Worker 0:  actual time=746.548..998.040 rows=36810.00 loops=1
+                                  Buffers: shared hit=3022 read=42559
+                                Worker 1:  actual time=745.911..989.492 rows=24580.00 loops=1
+                                  Buffers: shared hit=2108 read=32139
+                                ->  Parallel Seq Scan on public.payment p  (cost=0.00..36842.17 rows=1319148 width=12) (actual time=1.032..164.904 rows=1053398.67 loops=3)
+                                      Output: p.trip_id, p.payment_type, p.rate_code_id
+                                      Filter: (p.rate_code_id IS NOT NULL)
+                                      Rows Removed by Filter: 136855
+                                      Buffers: shared hit=1434 read=20530
+                                      Worker 0:  actual time=0.131..183.854 rows=1512560.00 loops=1
+                                        Buffers: shared hit=644 read=9481
+                                      Worker 1:  actual time=2.914..121.688 rows=830003.00 loops=1
+                                        Buffers: shared hit=172 read=5524
+                                ->  Parallel Hash  (cost=206776.69..206776.69 rows=69599 width=16) (actual time=600.982..600.982 rows=66394.67 loops=3)
+                                      Output: tp.trip_time, tp.trip_id
+                                      Buckets: 262144  Batches: 1  Memory Usage: 11424kB
+                                      Buffers: shared hit=6707 read=98125
+                                      Worker 0:  actual time=586.352..586.353 rows=89635.00 loops=1
+                                        Buffers: shared hit=2378 read=33078
+                                      Worker 1:  actual time=586.512..586.513 rows=74934.00 loops=1
+                                        Buffers: shared hit=1936 read=26615
+                                      ->  Parallel Seq Scan on public.trip_point tp  (cost=0.00..206776.69 rows=69599 width=16) (actual time=188.708..577.475 rows=66394.67 loops=3)
+                                            Output: tp.trip_time, tp.trip_id
+                                            Filter: ((tp.trip_time >= '2024-04-01 00:00:00-04'::timestamp with time zone) AND (tp.trip_time < '2024-04-02 00:00:00-04'::timestamp with time zone) AND (tp.trip_type = 'Pickup'::text))
+                                            Rows Removed by Filter: 4592732
+                                            Buffers: shared hit=6707 read=98125
+                                            Worker 0:  actual time=35.198..565.923 rows=89635.00 loops=1
+                                              Buffers: shared hit=2378 read=33078
+                                            Worker 1:  actual time=223.528..564.591 rows=74934.00 loops=1
+                                              Buffers: shared hit=1936 read=26615
+                          ->  Index Scan using taxi_trip_pkey on public.taxi_trip t  (cost=0.43..0.51 rows=1 width=8) (actual time=0.003..0.003 rows=0.98 loops=88743)
+                                Output: t.trip_id, t.trip_type, t.passenger_cnt, t.duration, t.distance, t.flag, t.vendor_id, t.service
+                                Index Cond: (t.trip_id = p.trip_id)
+                                Filter: (t.service = 'yellow'::text)
+                                Rows Removed by Filter: 0
+                                Index Searches: 88743
+                                Buffers: shared hit=354974
+                                Worker 0:  actual time=0.002..0.002 rows=0.96 loops=36810
+                                  Buffers: shared hit=147241
+                                Worker 1:  actual time=0.004..0.004 rows=0.99 loops=24580
+                                  Buffers: shared hit=98321
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.581 ms
+JIT:
+  Functions: 79
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 7.217 ms (Deform 2.446 ms), Inlining 0.000 ms, Optimization 2.976 ms, Emission 74.333 ms, Total 84.527 ms
+Execution Time: 1173.526 ms

@@ -1,0 +1,5 @@
+# Generated on first run (zone shapes converted to GeoJSON).
+# The test database lives in data/sample_data/; rebuild it with:
+#   uv run Artifact/app.py --rebuild-test-db
+cache/
+__pycache__/

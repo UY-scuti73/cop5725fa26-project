@@ -1,0 +1,45 @@
+WindowAgg  (cost=117287.57..117287.67 rows=4 width=48) (actual time=1562.753..1562.762 rows=4.00 loops=1)
+  Output: v.vendor_id, v.vendor_name, (COALESCE(sum(t.distance), '0'::double precision)), (sum((COALESCE(sum(t.distance), '0'::double precision))) OVER w1), ((COALESCE(sum(t.distance), '0'::double precision)) - lag((COALESCE(sum(t.distance), '0'::double precision))) OVER w2)
+  Window: w2 AS (ORDER BY v.vendor_id)
+  Storage: Memory  Maximum Storage: 17kB
+  Buffers: shared hit=7851 read=28310
+  ->  WindowAgg  (cost=117287.55..117287.60 rows=4 width=40) (actual time=1562.741..1562.747 rows=4.00 loops=1)
+        Output: v.vendor_id, v.vendor_name, (COALESCE(sum(t.distance), '0'::double precision)), sum((COALESCE(sum(t.distance), '0'::double precision))) OVER w1
+        Window: w1 AS (ORDER BY v.vendor_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+        Storage: Memory  Maximum Storage: 17kB
+        Buffers: shared hit=7851 read=28310
+        ->  Sort  (cost=117287.53..117287.54 rows=4 width=32) (actual time=1562.728..1562.731 rows=4.00 loops=1)
+              Output: v.vendor_id, v.vendor_name, (COALESCE(sum(t.distance), '0'::double precision))
+              Sort Key: v.vendor_id
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=7851 read=28310
+              ->  HashAggregate  (cost=117287.45..117287.49 rows=4 width=32) (actual time=1562.721..1562.725 rows=4.00 loops=1)
+                    Output: v.vendor_id, v.vendor_name, COALESCE(sum(t.distance), '0'::double precision)
+                    Group Key: v.vendor_id
+                    Batches: 1  Memory Usage: 32kB
+                    Buffers: shared hit=7851 read=28310
+                    ->  Hash Right Join  (cost=1.09..99733.22 rows=3510846 width=32) (actual time=12.909..1086.376 rows=3514290.00 loops=1)
+                          Output: v.vendor_id, v.vendor_name, t.distance
+                          Inner Unique: true
+                          Hash Cond: (t.vendor_id = v.vendor_id)
+                          Buffers: shared hit=7851 read=28310
+                          ->  Seq Scan on public.taxi_trip t  (cost=0.00..80751.61 rows=3510846 width=12) (actual time=0.057..487.752 rows=3514289.00 loops=1)
+                                Output: t.trip_id, t.trip_type, t.passenger_cnt, t.duration, t.distance, t.flag, t.vendor_id, t.service
+                                Filter: (t.service = 'yellow'::text)
+                                Rows Removed by Filter: 56471
+                                Buffers: shared hit=7850 read=28310
+                          ->  Hash  (cost=1.04..1.04 rows=4 width=24) (actual time=12.842..12.843 rows=4.00 loops=1)
+                                Output: v.vendor_id, v.vendor_name
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on public.vendor v  (cost=0.00..1.04 rows=4 width=24) (actual time=0.015..0.017 rows=4.00 loops=1)
+                                      Output: v.vendor_id, v.vendor_name
+                                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.254 ms
+JIT:
+  Functions: 29
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 1.153 ms (Deform 0.608 ms), Inlining 0.000 ms, Optimization 0.530 ms, Emission 12.330 ms, Total 14.014 ms
+Execution Time: 1564.031 ms

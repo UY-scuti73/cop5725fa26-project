@@ -1,0 +1,18 @@
+# Trip files that data/load.py loads, one per line: a URL or a local path
+# (relative paths are looked up from this folder, then the repo root).
+#
+# The service (yellow, green, fhv or fhvhv) is read from the TLC file name,
+# e.g. yellow_tripdata_2024-04.parquet. If your file is named differently,
+# put the service first:   yellow https://example.com/my_trips.parquet
+#
+# Every month's files are listed at
+#   https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+# and follow the pattern
+#   https://d37ci6vzurychx.cloudfront.net/trip-data/<service>_tripdata_<YYYY-MM>.parquet
+# Add more lines (other months, other services) to load more data;
+# trip ids keep counting up across files.
+
+https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-04.parquet
+https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2024-04.parquet
+https://d37ci6vzurychx.cloudfront.net/trip-data/fhv_tripdata_2024-04.parquet
+https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2024-04.parquet

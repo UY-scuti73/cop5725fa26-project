@@ -1,0 +1,137 @@
+WindowAgg  (cost=126818.69..126823.31 rows=265 width=36) (actual time=748.438..750.120 rows=229.00 loops=1)
+  Output: tz.taxi_zone, tz.zone_name, (sum(t.passenger_cnt)), rank() OVER w1
+  Window: w1 AS (ORDER BY (sum(t.passenger_cnt)) ROWS UNBOUNDED PRECEDING)
+  Storage: Memory  Maximum Storage: 17kB
+  Buffers: shared hit=465640 read=30882
+  ->  Sort  (cost=126818.67..126819.33 rows=265 width=28) (actual time=748.430..750.001 rows=229.00 loops=1)
+        Output: tz.taxi_zone, (sum(t.passenger_cnt)), tz.zone_name
+        Sort Key: (sum(t.passenger_cnt)) DESC
+        Sort Method: quicksort  Memory: 36kB
+        Buffers: shared hit=465640 read=30882
+        ->  Finalize GroupAggregate  (cost=126728.10..126808.00 rows=265 width=28) (actual time=748.192..749.945 rows=229.00 loops=1)
+              Output: tz.taxi_zone, sum(t.passenger_cnt), tz.zone_name
+              Group Key: tz.taxi_zone
+              Buffers: shared hit=465640 read=30882
+              ->  Gather Merge  (cost=126728.10..126802.17 rows=636 width=28) (actual time=748.181..749.842 rows=629.00 loops=1)
+                    Output: tz.taxi_zone, (PARTIAL sum(t.passenger_cnt)), tz.zone_name
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=465640 read=30882
+                    ->  Sort  (cost=125728.08..125728.74 rows=265 width=28) (actual time=714.134..714.159 rows=209.67 loops=3)
+                          Output: tz.taxi_zone, (PARTIAL sum(t.passenger_cnt)), tz.zone_name
+                          Sort Key: tz.taxi_zone
+                          Sort Method: quicksort  Memory: 35kB
+                          Buffers: shared hit=465640 read=30882
+                          Worker 0:  actual time=703.373..703.403 rows=206.00 loops=1
+                            Sort Method: quicksort  Memory: 35kB
+                            JIT:
+                              Functions: 37
+                              Options: Inlining false, Optimization false, Expressions true, Deforming true
+                              Timing: Generation 1.489 ms (Deform 0.581 ms), Inlining 0.000 ms, Optimization 0.569 ms, Emission 27.283 ms, Total 29.340 ms
+                            Buffers: shared hit=125669 read=7445
+                          Worker 1:  actual time=691.133..691.163 rows=215.00 loops=1
+                            Sort Method: quicksort  Memory: 35kB
+                            JIT:
+                              Functions: 37
+                              Options: Inlining false, Optimization false, Expressions true, Deforming true
+                              Timing: Generation 1.455 ms (Deform 0.569 ms), Inlining 0.000 ms, Optimization 0.566 ms, Emission 20.236 ms, Total 22.257 ms
+                            Buffers: shared hit=123364 read=13879
+                          ->  Partial HashAggregate  (cost=125714.76..125717.41 rows=265 width=28) (actual time=714.025..714.071 rows=209.67 loops=3)
+                                Output: tz.taxi_zone, PARTIAL sum(t.passenger_cnt), tz.zone_name
+                                Group Key: tz.taxi_zone
+                                Batches: 1  Memory Usage: 56kB
+                                Buffers: shared hit=465626 read=30882
+                                Worker 0:  actual time=703.249..703.301 rows=206.00 loops=1
+                                  Batches: 1  Memory Usage: 56kB
+                                  Buffers: shared hit=125662 read=7445
+                                Worker 1:  actual time=691.008..691.056 rows=215.00 loops=1
+                                  Batches: 1  Memory Usage: 56kB
+                                  Buffers: shared hit=123357 read=13879
+                                ->  Hash Join  (cost=16958.10..124836.96 rows=175560 width=24) (actual time=96.895..708.478 rows=31061.00 loops=3)
+                                      Output: tz.taxi_zone, tz.zone_name, t.passenger_cnt
+                                      Inner Unique: true
+                                      Hash Cond: (pickup.taxi_zone = tz.taxi_zone)
+                                      Buffers: shared hit=465626 read=30882
+                                      Worker 0:  actual time=86.648..698.644 rows=26277.00 loops=1
+                                        Buffers: shared hit=125662 read=7445
+                                      Worker 1:  actual time=81.561..685.883 rows=28047.00 loops=1
+                                        Buffers: shared hit=123357 read=13879
+                                      ->  Nested Loop  (cost=16949.14..124360.45 rows=175560 width=8) (actual time=75.227..680.380 rows=31061.00 loops=3)
+                                            Output: pickup.taxi_zone, t.passenger_cnt
+                                            Inner Unique: true
+                                            Join Filter: (pickup.trip_id = dropoff.trip_id)
+                                            Buffers: shared hit=465617 read=30882
+                                            Worker 0:  actual time=58.853..665.422 rows=26277.00 loops=1
+                                              Buffers: shared hit=125659 read=7445
+                                            Worker 1:  actual time=60.652..659.144 rows=28047.00 loops=1
+                                              Buffers: shared hit=123354 read=13879
+                                            ->  Parallel Hash Join  (cost=16948.70..75563.99 rows=72235 width=20) (actual time=75.189..586.477 rows=31063.67 loops=3)
+                                                  Output: dropoff.trip_id, t.trip_id, t.passenger_cnt
+                                                  Inner Unique: true
+                                                  Hash Cond: (t.trip_id = dropoff.trip_id)
+                                                  Buffers: shared hit=92851 read=30882
+                                                  Worker 0:  actual time=58.811..575.373 rows=26277.00 loops=1
+                                                    Buffers: shared hit=20550 read=7445
+                                                  Worker 1:  actual time=60.618..562.481 rows=28049.00 loops=1
+                                                    Buffers: shared hit=11157 read=13879
+                                                  ->  Parallel Seq Scan on public.taxi_trip t  (cost=0.00..54767.17 rows=1465948 width=12) (actual time=4.317..300.506 rows=1171429.67 loops=3)
+                                                        Output: t.trip_id, t.trip_type, t.passenger_cnt, t.duration, t.distance, t.flag, t.vendor_id, t.service
+                                                        Filter: (t.service = 'yellow'::text)
+                                                        Rows Removed by Filter: 18824
+                                                        Buffers: shared hit=5278 read=30882
+                                                        Worker 0:  actual time=12.760..298.609 rows=898528.00 loops=1
+                                                          Buffers: shared hit=1625 read=7445
+                                                        Worker 1:  actual time=0.085..313.352 rows=1511497.00 loops=1
+                                                          Buffers: shared hit=2283 read=13879
+                                                  ->  Parallel Hash  (cost=16031.83..16031.83 rows=73350 width=8) (actual time=29.973..29.976 rows=65889.67 loops=3)
+                                                        Output: dropoff.trip_id
+                                                        Buckets: 262144  Batches: 1  Memory Usage: 9824kB
+                                                        Buffers: shared hit=87573
+                                                        Worker 0:  actual time=15.558..15.562 rows=40547.00 loops=1
+                                                          Buffers: shared hit=18925
+                                                        Worker 1:  actual time=10.197..10.201 rows=18531.00 loops=1
+                                                          Buffers: shared hit=8874
+                                                        ->  Parallel Index Only Scan using idx_trip_point_dropoff_time_trip on public.trip_point dropoff  (cost=0.43..16031.83 rows=73350 width=8) (actual time=0.065..18.551 rows=65889.67 loops=3)
+                                                              Output: dropoff.trip_id
+                                                              Index Cond: (dropoff.trip_time < '2024-04-02 00:00:00-04'::timestamp with time zone)
+                                                              Heap Fetches: 0
+                                                              Index Searches: 1
+                                                              Buffers: shared hit=87573
+                                                              Worker 0:  actual time=0.110..8.705 rows=40547.00 loops=1
+                                                                Buffers: shared hit=18925
+                                                              Worker 1:  actual time=0.057..6.592 rows=18531.00 loops=1
+                                                                Buffers: shared hit=8874
+                                            ->  Index Scan using trip_point_pkey on public.trip_point pickup  (cost=0.43..0.65 rows=2 width=12) (actual time=0.002..0.002 rows=1.00 loops=93191)
+                                                  Output: pickup.trip_id, pickup.trip_type, pickup.taxi_zone, pickup.trip_time
+                                                  Index Cond: ((pickup.trip_id = t.trip_id) AND (pickup.trip_type = 'Pickup'::text))
+                                                  Filter: (pickup.trip_time >= '2024-04-01 00:00:00-04'::timestamp with time zone)
+                                                  Rows Removed by Filter: 0
+                                                  Index Searches: 93191
+                                                  Buffers: shared hit=372766
+                                                  Worker 0:  actual time=0.002..0.002 rows=1.00 loops=26277
+                                                    Buffers: shared hit=105109
+                                                  Worker 1:  actual time=0.003..0.003 rows=1.00 loops=28049
+                                                    Buffers: shared hit=112197
+                                      ->  Hash  (cost=5.65..5.65 rows=265 width=20) (actual time=21.655..21.656 rows=265.00 loops=3)
+                                            Output: tz.taxi_zone, tz.zone_name
+                                            Buckets: 1024  Batches: 1  Memory Usage: 22kB
+                                            Buffers: shared hit=9
+                                            Worker 0:  actual time=27.779..27.781 rows=265.00 loops=1
+                                              Buffers: shared hit=3
+                                            Worker 1:  actual time=20.894..20.895 rows=265.00 loops=1
+                                              Buffers: shared hit=3
+                                            ->  Seq Scan on public.taxi_zone tz  (cost=0.00..5.65 rows=265 width=20) (actual time=21.560..21.597 rows=265.00 loops=3)
+                                                  Output: tz.taxi_zone, tz.zone_name
+                                                  Buffers: shared hit=9
+                                                  Worker 0:  actual time=27.681..27.718 rows=265.00 loops=1
+                                                    Buffers: shared hit=3
+                                                  Worker 1:  actual time=20.807..20.838 rows=265.00 loops=1
+                                                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=44
+Planning Time: 1.137 ms
+JIT:
+  Functions: 117
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 4.463 ms (Deform 1.767 ms), Inlining 0.000 ms, Optimization 1.743 ms, Emission 63.179 ms, Total 69.385 ms
+Execution Time: 751.749 ms

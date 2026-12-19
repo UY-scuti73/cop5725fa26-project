@@ -1,0 +1,3 @@
+# Trip files are large: load.py reads them from their URLs (see ../sources.txt).
+# If you download any into this folder anyway, keep them out of git.
+*.parquet
